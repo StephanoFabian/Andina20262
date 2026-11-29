@@ -1,107 +1,66 @@
-import { ChangeDetectorRef, Component, computed, inject, input, OnInit, signal } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { MatInputModule } from '@angular/material/input';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { Scurso } from '../../../services/scurso';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CursoDTOInsert } from '../../../models/CursoDTOInsert';
-import { MatSnackBar } from '@angular/material/snack-bar';
-import { mensajeCampo, noVacio } from '../../compartido/validadores';
-import { mensajeError } from '../../../services/errores';
+<section class="page narrow">
+  <a class="back-link" routerLink="/curso/listar">← Volver a cursos</a>
+  <h1>Formulario de Actualización de Curso</h1>
 
-@Component({
-  selector: 'app-qactualizarcomponent',
-  providers: [provideNativeDateAdapter()],
-  imports: [
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatButtonModule,
-    ReactiveFormsModule,
-    MatCheckboxModule,
-  ],
-  templateUrl: './qactualizarcomponent.html',
-  styleUrl: './qactualizarcomponent.css',
-})
-export class Qactualizarcomponent implements OnInit {
-  private readonly cS = inject(Scurso);
-  private readonly router = inject(Router);
-  private readonly snack = inject(MatSnackBar);
-
-  readonly id = input<string>();
-  readonly edicion = computed(() => !!this.id());
-  readonly guardando = signal(false);
-  readonly cargando = signal(false);
-  readonly cargaFallida = signal(false);
-  readonly mensaje = signal('');
-
-  readonly form = inject(FormBuilder).group({
-    nombre: ['', [Validators.required, noVacio, Validators.maxLength(50)]],
-    descripcion: ['', [Validators.required, noVacio, Validators.maxLength(150)]],
-    area: ['', [Validators.required, noVacio, Validators.maxLength(50)]],
-  });
-
-  ngOnInit(): void {
-    const idNumero = Number(this.id());
-    if (!this.id() || Number.isNaN(idNumero) || idNumero <= 0) {
-      this.cargaFallida.set(true);
-      this.mensaje.set('ID no válido');
-      return;
+  <div class="panel form-panel">
+    @if (mensaje()) {
+      <p class="notice error" role="alert">{{ mensaje() }}</p>
     }
 
-    this.cargando.set(true);
-    this.cS.listid(idNumero).subscribe({
-      next: (data) => {
-        this.form.patchValue({
-          nombre: data.nombre_curso ?? '',
-          descripcion: (data as any).descripcion ?? '',
-          area: data.area ?? '',
-        });
-        this.cargando.set(false);
-      },
-      error: (err) => {
-        this.cargando.set(false);
-        this.cargaFallida.set(true);
-        this.mensaje.set(mensajeError(err));
-      },
-    });
-  }
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="codigo"
+          readonly
+        />
+      </mat-form-field>
 
-  error(campo: string): string {
-    return mensajeCampo(this.form.get(campo)!)!;
-  }
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre del Curso</mat-label>
+        <input
+          matInput
+          formControlName="nombre"
+          placeholder="Aritmetica"
+          maxlength="50"
+        />
+        <mat-error>{{ error('nombre') }}</mat-error>
+      </mat-form-field>
 
-  guardar(): void {
-    if (this.guardando() || this.cargando() || this.cargaFallida()) return;
-    if (this.form.invalid) {
-      this.form.markAllAsTouched();
-      return;
-    }
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción</mat-label>
+        <textarea
+          matInput
+          formControlName="descripcion"
+          placeholder="Descubre operaciones..."
+          maxlength="150"
+        ></textarea>
+        <mat-error>{{ error('descripcion') }}</mat-error>
+      </mat-form-field>
 
-    const v = this.form.getRawValue();
-    const dto: CursoDTOInsert = {
-      id_curso: Number(this.id()),
-      nombre_curso: (v.nombre ?? '').trim(),
-      descripcion: (v.descripcion ?? '').trim(),
-      area: (v.area ?? '').trim(),
-    };
+      <mat-form-field appearance="outline">
+        <mat-label>Area</mat-label>
+        <input
+          matInput
+          formControlName="area"
+          placeholder="Matemáticas"
+          maxlength="50"
+        />
+        <mat-error>{{ error('area') }}</mat-error>
+      </mat-form-field>
 
-    this.guardando.set(true);
-    this.mensaje.set('');
-
-    this.cS.updateCurso(dto).subscribe({
-      next: () => {
-        this.snack.open('Registro guardado', 'Cerrar', { duration: 3500 });
-        void this.router.navigate(['/cursos']);
-      },
-      error: (err) => {
-        this.guardando.set(false);
-        this.mensaje.set(mensajeError(err));
-      },
-    });
-  }
-}
+      <div class="form-actions full-width">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="guardando() || cargando() || cargaFallida()"
+        >
+          Guardar
+        </button>
+        <a mat-stroked-button routerLink="/curso/listar">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</section>
