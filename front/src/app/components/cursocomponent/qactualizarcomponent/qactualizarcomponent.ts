@@ -1,101 +1,66 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
-import { MatButtonModule } from '@angular/material/button';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { MatInputModule } from '@angular/material/input';
-import { MatCheckboxModule } from '@angular/material/checkbox';
-import { MatSelectModule } from '@angular/material/select';
-import { MatDatepickerModule } from '@angular/material/datepicker';
-import { Scurso } from '../../../services/scurso';
-import { ActivatedRoute, Router } from '@angular/router';
-import { CursoDTOInsert } from '../../../models/CursoDTOInsert';
+<section class="page narrow">
+  <a class="back-link" routerLink="/curso/listar">← Volver a cursos</a>
+  <h1>Formulario de Actualización de Curso</h1>
 
-@Component({
-  selector: 'app-qactualizarcomponent',
-  providers: [provideNativeDateAdapter()],
-  imports: [
-    MatInputModule,
-    MatSelectModule,
-    MatDatepickerModule,
-    MatButtonModule,
-    ReactiveFormsModule,
-    MatCheckboxModule,
-  ],
-  templateUrl: './qactualizarcomponent.html',
-  styleUrl: './qactualizarcomponent.css',
-})
-export class Qactualizarcomponent {
-  idCurso: any = null;
-  formCurso!: FormGroup;
-  mensaje: string = '';
-
-  constructor(
-    private cS: Scurso,
-    private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
-
-  ngOnInit(): void {
-    this.idCurso = Number(this.route.snapshot.paramMap.get('id'));
-
-    console.log('ID recibido:', this.idCurso);
-
-    if (!this.idCurso || isNaN(this.idCurso)) {
-      this.mensaje = 'ID no válido';
-      return;
+  <div class="panel form-panel">
+    @if (mensaje()) {
+      <p class="notice error" role="alert">{{ mensaje() }}</p>
     }
 
-    this.formCurso = this.fb.group({
-      codigo: [this.idCurso],
-      nombre: ['', Validators.required],
-      descripcion: ['', Validators.required],
-      area: ['', Validators.required],
-    });
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="codigo"
+          readonly
+        />
+      </mat-form-field>
 
-    this.buscarId();
-  }
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre del Curso</mat-label>
+        <input
+          matInput
+          formControlName="nombre"
+          placeholder="Aritmetica"
+          maxlength="50"
+        />
+        <mat-error>{{ error('nombre') }}</mat-error>
+      </mat-form-field>
 
-  buscarId(): void {
-    this.cS.listid(this.idCurso).subscribe({
-      next: (data: CursoDTOInsert) => {
-        console.log('Curso detectado:', data);
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción</mat-label>
+        <textarea
+          matInput
+          formControlName="descripcion"
+          placeholder="Descubre operaciones..."
+          maxlength="150"
+        ></textarea>
+        <mat-error>{{ error('descripcion') }}</mat-error>
+      </mat-form-field>
 
-        this.formCurso.patchValue({
-          codigo: data.id_curso,
-          nombre: data.nombre_curso,
-          descripcion: data.descripcion,
-          area: data.area,
-        });
-      },
+      <mat-form-field appearance="outline">
+        <mat-label>Area</mat-label>
+        <input
+          matInput
+          formControlName="area"
+          placeholder="Matemáticas"
+          maxlength="50"
+        />
+        <mat-error>{{ error('area') }}</mat-error>
+      </mat-form-field>
 
-      error: (error) => {
-        console.error('Error al buscar el curso', error);
-        this.mensaje = 'Curso no encontrado';
-      },
-    });
-  }
-
-  actualizarCurso(): void {
-    const dto = {
-      id_curso: this.formCurso.value.codigo,
-      nombre_curso: this.formCurso.value.nombre,
-      descripcion: this.formCurso.value.descripcion,
-      area: this.formCurso.value.area,
-    };
-
-    this.cS.updateCurso(dto).subscribe({
-      next: () => {
-        this.mensaje = 'Curso actualizado correctamente';
-        this.cdr.detectChanges();
-        this.formCurso.reset();
-      },
-
-      error: (error) => {
-        console.error(error);
-        this.mensaje = 'Error al actualizar!!';
-      },
-    });
-  }
-}
+      <div class="form-actions full-width">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="guardando() || cargando() || cargaFallida()"
+        >
+          Guardar
+        </button>
+        <a mat-stroked-button routerLink="/curso/listar">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</section>

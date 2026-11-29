@@ -1,51 +1,110 @@
-<div class="container">
-  <h2>Lista de Cursos</h2>
-  <div>
-    <!--Tabla-->
-    <table mat-table [dataSource]="dataSource" class="mat-shadow-2">
+<section class="page">
+  <app-encabezado modulo="cursos" [total]="total()">
+    @if (puedeEscribir()) {
+      <a mat-flat-button routerLink="/curso/insertar">
+        <mat-icon aria-hidden="true">add</mat-icon>
+        Nuevo curso
+      </a>
+    }
+  </app-encabezado>
 
-  <!--- Note that these columns can be defined in any order.
-        The actual rendered columns are set as a property on the row definition" -->
+  <div class="panel">
+    <form class="table-tools" (ngSubmit)="buscar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Buscar por prefijo</mat-label>
+        <input matInput [formControl]="busqueda" maxlength="100" />
+      </mat-form-field>
 
-  <!-- Position Column -->
-  <ng-container matColumnDef="c1">
-    <th mat-header-cell *matHeaderCellDef> ID </th>
-    <td mat-cell *matCellDef="let element"> {{element.id_curso}} </td>
-  </ng-container>
+      <button
+        mat-flat-button
+        class="boton-buscar"
+        type="submit"
+        [disabled]="cargando()"
+      >
+        <mat-icon aria-hidden="true">search</mat-icon>
+        Buscar
+      </button>
+    </form>
 
-  <!-- Name Column -->
-  <ng-container matColumnDef="c2">
-    <th mat-header-cell *matHeaderCellDef> Nombre </th>
-    <td mat-cell *matCellDef="let element"> {{element.nombre_curso}} </td>
-  </ng-container>
+    @if (error()) {
+      <div class="notice error" role="alert">{{ error() }}</div>
+    }
 
-  <!-- Weight Column -->
-  <ng-container matColumnDef="c3">
-    <th mat-header-cell *matHeaderCellDef> Area </th>
-    <td mat-cell *matCellDef="let element"> {{element.area}} </td>
-  </ng-container>
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
 
-  <!-- Symbol Column -->
-  <ng-container matColumnDef="c4">
-    <th mat-header-cell *matHeaderCellDef> Borrar </th>
-    <td mat-cell *matCellDef="let element">
-        <button matIconButton class="btn-eliminar" (click)="eliminarCurso(element.id_curso)">
-            <mat-icon>delete</mat-icon>
-          </button>
-    </td>
-  </ng-container>
-  <ng-container matColumnDef="c5">
-    <th mat-header-cell *matHeaderCellDef> Modificar </th>
-    <td mat-cell *matCellDef="let element">
-        <button matIconButton class="btn-eliminar" [routerLink]="['/curso/editar', element.id_curso]">
-            <mat-icon>edit</mat-icon>
-          </button>
-    </td>
-  </ng-container>
+    <div class="table-scroll">
+      <table mat-table [dataSource]="dataSource" class="mat-shadow-2">
+        <ng-container matColumnDef="c1">
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">{{ element.id_curso ?? '-' }}</td>
+        </ng-container>
 
-  <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-  <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-</table>
+        <ng-container matColumnDef="c2">
+          <th mat-header-cell *matHeaderCellDef>Nombre</th>
+          <td mat-cell *matCellDef="let element">{{ element.nombre_curso }}</td>
+        </ng-container>
 
+        <ng-container matColumnDef="c3">
+          <th mat-header-cell *matHeaderCellDef>Area</th>
+          <td mat-cell *matCellDef="let element">{{ element.area }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="c4">
+          <th mat-header-cell *matHeaderCellDef>Borrar</th>
+          <td mat-cell *matCellDef="let element">
+            @if (puedeEscribir()) {
+              <button
+                mat-icon-button
+                class="btn-eliminar"
+                (click)="eliminarCurso(element)"
+                aria-label="Eliminar curso"
+              >
+                <mat-icon>delete</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <ng-container matColumnDef="c5">
+          <th mat-header-cell *matHeaderCellDef>Modificar</th>
+          <td mat-cell *matCellDef="let element">
+            @if (puedeEscribir()) {
+              <button
+                mat-icon-button
+                class="btn-eliminar"
+                [routerLink]="['/curso/editar', element.id_curso]"
+                aria-label="Editar curso"
+              >
+                <mat-icon>edit</mat-icon>
+              </button>
+            }
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+        <tr class="mat-mdc-row" *matNoDataRow>
+          <td class="mat-mdc-cell celda-vacia" [attr.colspan]="displayedColumns.length">
+            <app-estado-vacio
+              entidad="cursos"
+              icono="menu_book"
+              [cargando]="cargando()"
+              [busqueda]="busqueda.value"
+            />
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page"
+      [pageSize]="size"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="paginar($event)"
+    />
   </div>
-</div>
+</section>

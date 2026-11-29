@@ -1,6 +1,21 @@
 import { Routes } from '@angular/router';
 import { rutasEdisson } from './edisson.routes';
 import { authGuard, escrituraGuard, lecturaGuard } from './core/auth.guard';
+import { Cursocomponent } from './components/cursocomponent/cursocomponent';
+import { Qlistarcomponent } from './components/cursocomponent/qlistarcomponent/qlistarcomponent';
+import { Qinsertarcomponent } from './components/cursocomponent/qinsertarcomponent/qinsertarcomponent';
+import { Qactualizarcomponent } from './components/cursocomponent/qactualizarcomponent/qactualizarcomponent';
+import { Qareacomponent } from './components/cursocomponent/qareacomponent/qareacomponent';
+import { Asignacioncomponent } from './components/asignacioncomponent/asignacioncomponent';
+import { Asiglistarcomponent } from './components/asignacioncomponent/asiglistarcomponent/asiglistarcomponent';
+import { Asiginsertarcomponent } from './components/asignacioncomponent/asiginsertarcomponent/asiginsertarcomponent';
+import { Asigactualizarcomponent } from './components/asignacioncomponent/asigactualizarcomponent/asigactualizarcomponent';
+import { Asigfiltrocomponent } from './components/asignacioncomponent/asigfiltrocomponent/asigfiltrocomponent';
+import { Horariocomponent } from './components/horariocomponent/horariocomponent';
+import { Horalistarcomponent } from './components/horariocomponent/horalistarcomponent/horalistarcomponent';
+import { Horainsertarcomponent } from './components/horariocomponent/horainsertarcomponent/horainsertarcomponent';
+import { Horaactualizarcomponent } from './components/horariocomponent/horaactualizarcomponent/horaactualizarcomponent';
+import { Horariopersonacomponent } from './components/horariocomponent/horariopersonacomponent/horariopersonacomponent';
 export const routes: Routes = [
   ...rutasEdisson,
   {
@@ -215,14 +230,6 @@ export const routes: Routes = [
             (m) => m.ColegioListarComponent,
           ),
       },
-      // <--- AGREGAR ESTE BLOQUE
-      {
-        path: 'reportes',
-        loadComponent: () =>
-          import('./components/colegioscomponent/reportecomponent/reportecomponent').then(
-            (m) => m.ColegioReporteComponent,
-          ),
-      },
       {
         path: 'insertar',
         canActivate: [escrituraGuard],
@@ -257,14 +264,6 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/aulascomponent/listarcomponent/listarcomponent').then(
             (m) => m.AulaListarComponent,
-          ),
-      },
-      // <--- AGREGAR ESTE BLOQUE
-      {
-        path: 'reportes',
-        loadComponent: () =>
-          import('./components/aulascomponent/reportecomponent/reportecomponent').then(
-            (m) => m.AulaReporteComponent,
           ),
       },
       {
@@ -535,4 +534,86 @@ export const routes: Routes = [
     ],
   },
   { path: '**', redirectTo: '' },
+
+  {
+    path: 'curso',
+    component: Cursocomponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'listar',
+        pathMatch: 'full',
+      },
+      {
+        path: 'listar',
+        component: Qlistarcomponent,
+      },
+      {
+        path: 'insertar',
+        component: Qinsertarcomponent,
+      },
+      {
+        path: 'editar/:id',
+        component: Qactualizarcomponent,
+      },
+      {
+        path: 'area',
+        component: Qareacomponent,
+      },
+    ],
+  },
+  {
+    path: 'asignacion',
+    component: Asignacioncomponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'listar',
+        pathMatch: 'full',
+      },
+      {
+        path: 'listar',
+        component: Asiglistarcomponent,
+      },
+      {
+        path: 'insertar',
+        component: Asiginsertarcomponent,
+      },
+      {
+        path: 'editar/:id',
+        component: Asigactualizarcomponent,
+      },
+      {
+        path: 'filtro',
+        component: Asigfiltrocomponent,
+      },
+    ],
+  },
+  {
+    path: 'horario',
+    component: Horariocomponent,
+    children: [
+      {
+        path: '',
+        redirectTo: 'listar',
+        pathMatch: 'full',
+      },
+      {
+        path: 'listar',
+        component: Horalistarcomponent,
+      },
+      {
+        path: 'insertar',
+        component: Horainsertarcomponent,
+      },
+      {
+        path: 'editar/:id',
+        component: Horaactualizarcomponent,
+      },
+      {
+        path:'persona/:idPersona',
+        component:Horariopersonacomponent,
+      },
+    ],
+  },
 ];

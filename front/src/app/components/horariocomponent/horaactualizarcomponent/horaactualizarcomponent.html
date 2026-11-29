@@ -1,42 +1,79 @@
-<div class="container">
-    <div>
-        <h2>Formulario de Actualización de Curso</h2>
-    </div>
-    <div>
-        <mat-form-field class="example-full-width">
-                <mat-label>Código</mat-label>
-                <input matInput type="number" formControlName="codigo" readonly>
-            </mat-form-field>
-        <br/>
-        <form [formGroup]="formHorario" (ngSubmit)="actualizarHorario()">
-             <mat-form-field class="example-full-width">
-        <mat-label>Dia de Semana</mat-label>
-        <input matInput placeholder="Jueves" formControlName="dia" />
+<section class="page narrow">
+  <a class="back-link" routerLink="/horario/listar">← Volver a horarios</a>
+  <h1>Formulario de Actualización de Horario</h1>
+
+  <div class="panel form-panel">
+    @if (mensaje()) {
+      <p class="notice error" role="alert">{{ mensaje() }}</p>
+    }
+
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Código</mat-label>
+        <input
+          matInput
+          type="number"
+          formControlName="codigo"
+          readonly
+        />
       </mat-form-field>
-      <br />
-      <mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Dia de Semana</mat-label>
+        <input
+          matInput
+          formControlName="dia"
+          placeholder="Jueves"
+          maxlength="30"
+        />
+        <mat-error>{{ error('dia') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
         <mat-label>Hora de Inicio</mat-label>
-        <input matInput [matTimepicker]="pickerInicio" formControlName="inicio" />
+        <input
+          matInput
+          [matTimepicker]="pickerInicio"
+          formControlName="inicio"
+        />
         <mat-timepicker-toggle matIconSuffix [for]="pickerInicio" />
         <mat-timepicker #pickerInicio />
+        <mat-error>{{ error('inicio') }}</mat-error>
       </mat-form-field>
-      <br />
-      <mat-form-field>
+
+      <mat-form-field appearance="outline">
         <mat-label>Hora de Finalización</mat-label>
-        <input matInput [matTimepicker]="pickerFin" formControlName="fin" />
+        <input
+          matInput
+          [matTimepicker]="pickerFin"
+          formControlName="fin"
+        />
         <mat-timepicker-toggle matIconSuffix [for]="pickerFin" />
         <mat-timepicker #pickerFin />
+        <mat-error>{{ error('fin') }}</mat-error>
       </mat-form-field>
-      <br />
-      <mat-form-field class="example-full-width">
+
+      <mat-form-field appearance="outline">
         <mat-label>Relacionar Asignacion</mat-label>
-        <input matInput placeholder="Sociales" formControlName="asignacion" />
+        <input
+          matInput
+          type="number"
+          formControlName="asignacion"
+          placeholder="Ej. 1"
+        />
+        <mat-error>{{ error('asignacion') }}</mat-error>
       </mat-form-field>
-      <br />         
 
-            <button matButton type="submit">Guardar</button>
-
-        </form>
-        <p>{{ mensaje }}</p>
-    </div>
-</div>
+      <div class="form-actions full-width">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="guardando() || cargando() || cargaFallida()"
+        >
+          Guardar
+        </button>
+        <a mat-stroked-button routerLink="/horario/listar">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</section>
