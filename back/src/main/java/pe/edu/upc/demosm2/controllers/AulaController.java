@@ -13,7 +13,7 @@ import org.modelmapper.ModelMapper;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
-
+import pe.edu.upc.demosm2.dtos.InfraestructuraPorDepartamentoDTO;
 import java.net.URI;
 import java.util.List;
 
@@ -111,5 +111,35 @@ public class AulaController {
         dto.setCapacidad((fila[3] == null ? 0 : ((Number)fila[3]).intValue()));
         dto.setIdColegio((fila[4] == null ? null : ((Number)fila[4]).longValue()));
         return dto;
+    }
+
+
+    // Reporte (colegios + aulas): colegios, aulas y capacidad instalada por departamento y tipo de zona.
+    @GetMapping("/reportes/infraestructura-por-departamento")
+    public ResponseEntity<List<InfraestructuraPorDepartamentoDTO>> infraestructuraPorDepartamento(
+            @RequestParam(defaultValue = "") String departamento) {
+        List<InfraestructuraPorDepartamentoDTO> lista = ASI.infraestructuraPorDepartamento(departamento.trim())
+                .stream()
+                .map(fila -> {
+                    InfraestructuraPorDepartamentoDTO dto = new InfraestructuraPorDepartamentoDTO();
+                    dto.setDepartamento((String) fila[0]);
+                    dto.setTipoZona((String) fila[1]);
+                    dto.setTotalColegios(aLong(fila[2]));
+                    dto.setTotalAulas(aLong(fila[3]));
+                    dto.setCapacidadTotal(aLong(fila[4]));
+                    dto.setPromedioCapacidadPorAula(aDouble(fila[5]));
+                    dto.setPorcentajeCapacidadNacional(aDouble(fila[6]));
+                    return dto;
+                })
+                .toList();
+        return ResponseEntity.ok(lista);
+    }
+
+    private static Long aLong(Object valor) {
+        return valor == null ? null : ((Number) valor).longValue();
+    }
+
+    private static Double aDouble(Object valor) {
+        return valor == null ? null : ((Number) valor).doubleValue();
     }
 }

@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Colegio } from '../models/Colegio';
 import { Pagina } from '../models/modulo';
 import { environment } from '../../environments/environment';
+import { IncidenciasPorColegio } from '../models/IncidenciasPorColegio';
 @Injectable({ providedIn: 'root' })
 export class ColegioService {
   private readonly http = inject(HttpClient);
@@ -28,5 +29,11 @@ export class ColegioService {
     return this.http.delete(`${this.url}/${dto.idColegio}`, {
       responseType: 'text',
     });
+  }
+  reporteIncidenciasPorColegio(departamento = '') {
+    return this.http.get<IncidenciasPorColegio[]>(
+      `${this.url}/reportes/incidencias-por-colegio`,
+      { params: { departamento } },
+    );
   }
 }

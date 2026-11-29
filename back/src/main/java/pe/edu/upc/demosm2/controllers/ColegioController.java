@@ -5,6 +5,7 @@ import jakarta.validation.Valid;
 import org.springframework.security.access.prepost.PreAuthorize;
 import pe.edu.upc.demosm2.dtos.ColegioDTOInsert;
 import pe.edu.upc.demosm2.dtos.ColegioDTOList;
+import pe.edu.upc.demosm2.dtos.IncidenciasPorColegioDTO;
 import pe.edu.upc.demosm2.entities.Colegio;
 import pe.edu.upc.demosm2.serviceinterfaces.ColegioServiceInterface;
 import org.modelmapper.ModelMapper;
@@ -13,6 +14,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.net.URI;
+import java.time.LocalDate;
 import java.util.List;
 
 @RestController
@@ -92,5 +94,40 @@ public class ColegioController {
         dto.setComunidad((fila[5] == null ? null : (String)fila[5]));
         dto.setTipo_zona((fila[6] == null ? null : (String)fila[6]));
         return dto;
+    }
+
+    @GetMapping("/reportes/incidencias-por-colegio")
+    public ResponseEntity<List<IncidenciasPorColegioDTO>> incidenciasPorColegio(
+            @RequestParam(defaultValue = "") String departamento) {
+        List<IncidenciasPorColegioDTO> lista = CSI.incidenciasPorColegio(departamento.trim())
+                .stream()
+                .map(fila -> {
+                    IncidenciasPorColegioDTO dto = new IncidenciasPorColegioDTO();
+                    dto.setColegio((String) fila[0]);
+                    dto.setDepartamento((String) fila[1]);
+                    dto.setTipoZona((String) fila[2]);
+                    dto.setTotalIncidencias(aLong(fila[3]));
+                    dto.setPendientes(aLong(fila[4]));
+                    dto.setResueltas(aLong(fila[5]));
+                    dto.setAltaOCritica(aLong(fila[6]));
+                    dto.setPorcentajeResolucion(aDouble(fila[7]));
+                    dto.setUltimaIncidencia(aLocalDate(fila[8]));
+                    return dto;
+                })
+                .toList();
+        return ResponseEntity.ok(lista);
+    }
+
+    private static Long aLong(Object valor) {
+        return valor == null ? null : ((Number) valor).longValue();
+    }
+
+    private static Double aDouble(Object valor) {
+        return valor == null ? null : ((Number) valor).doubleValue();
+    }
+
+    private static LocalDate aLocalDate(Object valor) {
+        if (valor == null) return null;
+        return valor instanceof LocalDate ? (LocalDate) valor : ((java.sql.Date) valor).toLocalDate();
     }
 }
