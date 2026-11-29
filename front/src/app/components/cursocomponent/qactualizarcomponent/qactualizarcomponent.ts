@@ -1,4 +1,4 @@
-import { ChangeDetectorRef, Component } from '@angular/core';
+import { ChangeDetectorRef, Component, computed, inject, input, OnInit, signal } from '@angular/core';
 import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { provideNativeDateAdapter } from '@angular/material/core';
@@ -9,6 +9,9 @@ import { MatDatepickerModule } from '@angular/material/datepicker';
 import { Scurso } from '../../../services/scurso';
 import { ActivatedRoute, Router } from '@angular/router';
 import { CursoDTOInsert } from '../../../models/CursoDTOInsert';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { mensajeCampo, noVacio } from '../../compartido/validadores';
+import { mensajeError } from '../../../services/errores';
 
 @Component({
   selector: 'app-qactualizarcomponent',
@@ -24,77 +27,80 @@ import { CursoDTOInsert } from '../../../models/CursoDTOInsert';
   templateUrl: './qactualizarcomponent.html',
   styleUrl: './qactualizarcomponent.css',
 })
-export class Qactualizarcomponent {
-  idCurso: any = null;
-  formCurso!: FormGroup;
-  mensaje: string = '';
+export class Qactualizarcomponent implements OnInit {
+  private readonly cS = inject(Scurso);
+  private readonly router = inject(Router);
+  private readonly snack = inject(MatSnackBar);
 
-  constructor(
-    private cS: Scurso,
-    private fb: FormBuilder,
-    private route: ActivatedRoute,
-    private router: Router,
-    private cdr: ChangeDetectorRef,
-  ) {}
+  readonly id = input<string>();
+  readonly edicion = computed(() => !!this.id());
+  readonly guardando = signal(false);
+  readonly cargando = signal(false);
+  readonly cargaFallida = signal(false);
+  readonly mensaje = signal('');
+
+  readonly form = inject(FormBuilder).group({
+    nombre: ['', [Validators.required, noVacio, Validators.maxLength(50)]],
+    descripcion: ['', [Validators.required, noVacio, Validators.maxLength(150)]],
+    area: ['', [Validators.required, noVacio, Validators.maxLength(50)]],
+  });
 
   ngOnInit(): void {
-    this.idCurso = Number(this.route.snapshot.paramMap.get('id'));
-
-    console.log('ID recibido:', this.idCurso);
-
-    if (!this.idCurso || isNaN(this.idCurso)) {
-      this.mensaje = 'ID no válido';
+    const idNumero = Number(this.id());
+    if (!this.id() || Number.isNaN(idNumero) || idNumero <= 0) {
+      this.cargaFallida.set(true);
+      this.mensaje.set('ID no válido');
       return;
     }
 
-    this.formCurso = this.fb.group({
-      codigo: [this.idCurso],
-      nombre: ['', Validators.required],
-      descripcion: ['', Validators.required],
-      area: ['', Validators.required],
-    });
-
-    this.buscarId();
-  }
-
-  buscarId(): void {
-    this.cS.listid(this.idCurso).subscribe({
-      next: (data: CursoDTOInsert) => {
-        console.log('Curso detectado:', data);
-
-        this.formCurso.patchValue({
-          codigo: data.id_curso,
-          nombre: data.nombre_curso,
-          descripcion: data.descripcion,
-          area: data.area,
+    this.cargando.set(true);
+    this.cS.listid(idNumero).subscribe({
+      next: (data) => {
+        this.form.patchValue({
+          nombre: data.nombre_curso ?? '',
+          descripcion: (data as any).descripcion ?? '',
+          area: data.area ?? '',
         });
+        this.cargando.set(false);
       },
-
-      error: (error) => {
-        console.error('Error al buscar el curso', error);
-        this.mensaje = 'Curso no encontrado';
+      error: (err) => {
+        this.cargando.set(false);
+        this.cargaFallida.set(true);
+        this.mensaje.set(mensajeError(err));
       },
     });
   }
 
-  actualizarCurso(): void {
-    const dto = {
-      id_curso: this.formCurso.value.codigo,
-      nombre_curso: this.formCurso.value.nombre,
-      descripcion: this.formCurso.value.descripcion,
-      area: this.formCurso.value.area,
+  error(campo: string): string {
+    return mensajeCampo(this.form.get(campo)!)!;
+  }
+
+  guardar(): void {
+    if (this.guardando() || this.cargando() || this.cargaFallida()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      return;
+    }
+
+    const v = this.form.getRawValue();
+    const dto: CursoDTOInsert = {
+      id_curso: Number(this.id()),
+      nombre_curso: (v.nombre ?? '').trim(),
+      descripcion: (v.descripcion ?? '').trim(),
+      area: (v.area ?? '').trim(),
     };
+
+    this.guardando.set(true);
+    this.mensaje.set('');
 
     this.cS.updateCurso(dto).subscribe({
       next: () => {
-        this.mensaje = 'Curso actualizado correctamente';
-        this.cdr.detectChanges();
-        this.formCurso.reset();
+        this.snack.open('Registro guardado', 'Cerrar', { duration: 3500 });
+        void this.router.navigate(['/cursos']);
       },
-
-      error: (error) => {
-        console.error(error);
-        this.mensaje = 'Error al actualizar!!';
+      error: (err) => {
+        this.guardando.set(false);
+        this.mensaje.set(mensajeError(err));
       },
     });
   }
