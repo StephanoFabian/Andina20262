@@ -20,7 +20,7 @@ public class SesionVirtual {
     @Column(length=150, nullable=false)
     private String estado;
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="idAsignacion", nullable=false)
-    private AsignacionDocente asignacion;
+    private Asignacion asignacion;
     public Long getIdSesionVirtual() { return idSesionVirtual; }
     public void setIdSesionVirtual(Long value) { this.idSesionVirtual = value; }
     public String getTitulo() { return titulo; }
@@ -35,6 +35,6 @@ public class SesionVirtual {
     public void setEnlace(String value) { this.enlace = value; }
     public String getEstado() { return estado; }
     public void setEstado(String value) { this.estado = value; }
-    public AsignacionDocente getAsignacion() { return asignacion; }
-    public void setAsignacion(AsignacionDocente value) { this.asignacion = value; }
+    public Asignacion getAsignacion() { return asignacion; }
+    public void setAsignacion(Asignacion value) { this.asignacion = value; }
 }

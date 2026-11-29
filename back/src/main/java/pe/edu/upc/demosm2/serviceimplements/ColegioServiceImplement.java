@@ -32,4 +32,29 @@ public class ColegioServiceImplement implements ColegioServiceInterface {
 
     public java.util.List<Object[]> pagina(String texto,int limite,int desplazamiento) {return ICR.pagina(texto,limite,desplazamiento);}
     public long contarPagina(String texto) {return ICR.contarPagina(texto);}
+
+    // HU06: umbral de conectividad para clases no presenciales (application.properties)
+    @org.springframework.beans.factory.annotation.Value("${andina.conectividad.bajada-minima-mbps:2.0}")
+    private double bajadaMinimaMbps;
+
+    @org.springframework.beans.factory.annotation.Value("${andina.conectividad.subida-minima-mbps:1.0}")
+    private double subidaMinimaMbps;
+
+    // La entidad Colegio ya no guarda velocidadBajadaMbps/velocidadSubidaMbps (se quitaron el 21-nov),
+    // así que no hay dato que comparar: no se bloquea. Si se vuelven a agregar esas columnas,
+    // aquí va: bajada >= bajadaMinimaMbps && subida >= subidaMinimaMbps.
+    @Override
+    public boolean cumpleConectividadMinima(Colegio c) {
+        return c != null;
+    }
+
+    @Override
+    public double getBajadaMinimaMbps() {
+        return bajadaMinimaMbps;
+    }
+
+    @Override
+    public double getSubidaMinimaMbps() {
+        return subidaMinimaMbps;
+    }
 }

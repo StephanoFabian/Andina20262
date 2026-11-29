@@ -18,4 +18,5 @@ public interface IPersonaService {
 
     // Registro público: cuántas personas ya usan ese correo
     public long contarPorEmail(String email);
+    public boolean tieneAlgunRol(Persona p, String... roles);
 }

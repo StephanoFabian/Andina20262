@@ -17,7 +17,7 @@ public class SesionVirtualServiceImplement implements ISesionVirtualService {
     private SesionVirtual existente(Long id) { return repo.findById(id).orElseThrow(() -> new ResourceNotFoundException("No existe SesionVirtual: " + id)); }
     public SesionVirtualDTO guardar(Long id, SesionVirtualDTO dto) {
         SesionVirtual entidad = id == null ? new SesionVirtual() : existente(id);
-        AsignacionDocente asignacion = asignacionService.listId(dto.getIdAsignacion()).orElseThrow(() -> new ResourceNotFoundException("No existe asignacion"));
+        Asignacion asignacion = asignacionService.listId(dto.getIdAsignacion()).orElseThrow(() -> new ResourceNotFoundException("No existe asignacion"));
         if (asignacion == null) throw new ResourceNotFoundException("No existe asignacion: " + dto.getIdAsignacion());
         entidad.setAsignacion(asignacion);
         if (!dto.getHoraFin().isAfter(dto.getHoraInicio())) throw new IllegalArgumentException("La hora final debe ser posterior a la inicial");
