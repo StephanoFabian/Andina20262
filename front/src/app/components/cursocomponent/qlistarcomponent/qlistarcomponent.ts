@@ -9,14 +9,31 @@ import { AuthService } from '../../../core/auth.service';
 import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { mensajeError } from '../../../services/errores';
-import { PageEvent } from '@angular/material/paginator';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+import { Encabezado } from '../../compartido/encabezado/encabezado';
+import { EstadoVacio } from '../../compartido/estado-vacio/estado-vacio';
 import { confirmar } from '../../compartido/confirmar-dialogo/confirmar-dialogo';
 import { filter, switchMap } from 'rxjs';
-import { FormControl } from '@angular/forms';
+import { FormControl, ReactiveFormsModule } from '@angular/forms';
 
 @Component({
   selector: 'app-qlistarcomponent',
-  imports: [MatTableModule, MatButtonModule, MatIconModule, RouterLink],
+  imports: [
+    MatTableModule,
+    MatButtonModule,
+    MatIconModule,
+    RouterLink,
+    Encabezado,
+    EstadoVacio,
+    ReactiveFormsModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatPaginatorModule,
+    MatProgressBarModule,
+  ],
   templateUrl: './qlistarcomponent.html',
   styleUrl: './qlistarcomponent.css',
 })

@@ -1,21 +1,6 @@
 import { Routes } from '@angular/router';
 import { rutasEdisson } from './edisson.routes';
 import { authGuard, escrituraGuard, lecturaGuard } from './core/auth.guard';
-import { Cursocomponent } from './components/cursocomponent/cursocomponent';
-import { Qlistarcomponent } from './components/cursocomponent/qlistarcomponent/qlistarcomponent';
-import { Qinsertarcomponent } from './components/cursocomponent/qinsertarcomponent/qinsertarcomponent';
-import { Qactualizarcomponent } from './components/cursocomponent/qactualizarcomponent/qactualizarcomponent';
-import { Qareacomponent } from './components/cursocomponent/qareacomponent/qareacomponent';
-import { Asignacioncomponent } from './components/asignacioncomponent/asignacioncomponent';
-import { Asiglistarcomponent } from './components/asignacioncomponent/asiglistarcomponent/asiglistarcomponent';
-import { Asiginsertarcomponent } from './components/asignacioncomponent/asiginsertarcomponent/asiginsertarcomponent';
-import { Asigactualizarcomponent } from './components/asignacioncomponent/asigactualizarcomponent/asigactualizarcomponent';
-import { Asigfiltrocomponent } from './components/asignacioncomponent/asigfiltrocomponent/asigfiltrocomponent';
-import { Horariocomponent } from './components/horariocomponent/horariocomponent';
-import { Horalistarcomponent } from './components/horariocomponent/horalistarcomponent/horalistarcomponent';
-import { Horainsertarcomponent } from './components/horariocomponent/horainsertarcomponent/horainsertarcomponent';
-import { Horaactualizarcomponent } from './components/horariocomponent/horaactualizarcomponent/horaactualizarcomponent';
-import { Horariopersonacomponent } from './components/horariocomponent/horariopersonacomponent/horariopersonacomponent';
 export const routes: Routes = [
   ...rutasEdisson,
   {
@@ -533,11 +518,11 @@ export const routes: Routes = [
       },
     ],
   },
-  { path: '**', redirectTo: '' },
 
   {
     path: 'curso',
-    component: Cursocomponent,
+    loadComponent: () => import('./components/cursocomponent/cursocomponent').then((m) => m.Cursocomponent),
+    canActivate: [authGuard, lecturaGuard],
     children: [
       {
         path: '',
@@ -546,25 +531,30 @@ export const routes: Routes = [
       },
       {
         path: 'listar',
-        component: Qlistarcomponent,
+        loadComponent: () => import('./components/cursocomponent/qlistarcomponent/qlistarcomponent').then((m) => m.Qlistarcomponent),
       },
       {
         path: 'insertar',
-        component: Qinsertarcomponent,
+        loadComponent: () => import('./components/cursocomponent/qinsertarcomponent/qinsertarcomponent').then((m) => m.Qinsertarcomponent),
+        canActivate: [escrituraGuard],
+        data: { modulo: 'curso' },
       },
       {
         path: 'editar/:id',
-        component: Qactualizarcomponent,
+        loadComponent: () => import('./components/cursocomponent/qactualizarcomponent/qactualizarcomponent').then((m) => m.Qactualizarcomponent),
+        canActivate: [escrituraGuard],
+        data: { modulo: 'curso' },
       },
       {
         path: 'area',
-        component: Qareacomponent,
+        loadComponent: () => import('./components/cursocomponent/qareacomponent/qareacomponent').then((m) => m.Qareacomponent),
       },
     ],
   },
   {
     path: 'asignacion',
-    component: Asignacioncomponent,
+    loadComponent: () => import('./components/asignacioncomponent/asignacioncomponent').then((m) => m.Asignacioncomponent),
+    canActivate: [authGuard, lecturaGuard],
     children: [
       {
         path: '',
@@ -573,25 +563,30 @@ export const routes: Routes = [
       },
       {
         path: 'listar',
-        component: Asiglistarcomponent,
+        loadComponent: () => import('./components/asignacioncomponent/asiglistarcomponent/asiglistarcomponent').then((m) => m.Asiglistarcomponent),
       },
       {
         path: 'insertar',
-        component: Asiginsertarcomponent,
+        loadComponent: () => import('./components/asignacioncomponent/asiginsertarcomponent/asiginsertarcomponent').then((m) => m.Asiginsertarcomponent),
+        canActivate: [escrituraGuard],
+        data: { modulo: 'asignacion' },
       },
       {
         path: 'editar/:id',
-        component: Asigactualizarcomponent,
+        loadComponent: () => import('./components/asignacioncomponent/asigactualizarcomponent/asigactualizarcomponent').then((m) => m.Asigactualizarcomponent),
+        canActivate: [escrituraGuard],
+        data: { modulo: 'asignacion' },
       },
       {
         path: 'filtro',
-        component: Asigfiltrocomponent,
+        loadComponent: () => import('./components/asignacioncomponent/asigfiltrocomponent/asigfiltrocomponent').then((m) => m.Asigfiltrocomponent),
       },
     ],
   },
   {
     path: 'horario',
-    component: Horariocomponent,
+    loadComponent: () => import('./components/horariocomponent/horariocomponent').then((m) => m.Horariocomponent),
+    canActivate: [authGuard, lecturaGuard],
     children: [
       {
         path: '',
@@ -600,20 +595,25 @@ export const routes: Routes = [
       },
       {
         path: 'listar',
-        component: Horalistarcomponent,
+        loadComponent: () => import('./components/horariocomponent/horalistarcomponent/horalistarcomponent').then((m) => m.Horalistarcomponent),
       },
       {
         path: 'insertar',
-        component: Horainsertarcomponent,
+        loadComponent: () => import('./components/horariocomponent/horainsertarcomponent/horainsertarcomponent').then((m) => m.Horainsertarcomponent),
+        canActivate: [escrituraGuard],
+        data: { modulo: 'horario' },
       },
       {
         path: 'editar/:id',
-        component: Horaactualizarcomponent,
+        loadComponent: () => import('./components/horariocomponent/horaactualizarcomponent/horaactualizarcomponent').then((m) => m.Horaactualizarcomponent),
+        canActivate: [escrituraGuard],
+        data: { modulo: 'horario' },
       },
       {
         path:'persona/:idPersona',
-        component:Horariopersonacomponent,
+        loadComponent: () => import('./components/horariocomponent/horariopersonacomponent/horariopersonacomponent').then((m) => m.Horariopersonacomponent),
       },
     ],
   },
+  { path: '**', redirectTo: '' },
 ];
