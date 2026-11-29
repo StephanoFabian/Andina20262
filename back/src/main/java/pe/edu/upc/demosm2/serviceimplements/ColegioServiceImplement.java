@@ -25,7 +25,10 @@ public class ColegioServiceImplement implements ColegioServiceInterface {
     public Optional<Colegio> listId(Long id){return ICR.findById(id);}
     @Override
     public void delete(Long id){ICR.deleteById(id);}
-
+    @Override
+    public List<Object[]> incidenciasPorColegio(String departamento) {
+        return ICR.incidenciasPorColegio(departamento);
+    }
 
     public java.util.List<Object[]> pagina(String texto,int limite,int desplazamiento) {return ICR.pagina(texto,limite,desplazamiento);}
     public long contarPagina(String texto) {return ICR.contarPagina(texto);}

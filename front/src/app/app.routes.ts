@@ -215,6 +215,14 @@ export const routes: Routes = [
             (m) => m.ColegioListarComponent,
           ),
       },
+      // <--- AGREGAR ESTE BLOQUE
+      {
+        path: 'reportes',
+        loadComponent: () =>
+          import('./components/colegioscomponent/reportecomponent/reportecomponent').then(
+            (m) => m.ColegioReporteComponent,
+          ),
+      },
       {
         path: 'insertar',
         canActivate: [escrituraGuard],
@@ -249,6 +257,14 @@ export const routes: Routes = [
         loadComponent: () =>
           import('./components/aulascomponent/listarcomponent/listarcomponent').then(
             (m) => m.AulaListarComponent,
+          ),
+      },
+      // <--- AGREGAR ESTE BLOQUE
+      {
+        path: 'reportes',
+        loadComponent: () =>
+          import('./components/aulascomponent/reportecomponent/reportecomponent').then(
+            (m) => m.AulaReporteComponent,
           ),
       },
       {

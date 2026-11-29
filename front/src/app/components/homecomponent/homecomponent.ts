@@ -209,6 +209,16 @@ export class HomeComponent implements OnInit {
       titulo: 'Dashboard de materiales por curso',
       roles: PERMISOS_EXTRA.materialCursoReporte,
     },
+    {
+      ruta: '/colegios/reportes',
+      titulo: 'Incidencias por colegio',
+      roles: modulo('colegios').roles,
+    },
+    {
+      ruta: '/aulas/reportes',
+      titulo: 'Colegios y aulas por departamento',
+      roles: modulo('aulas').roles,
+    },
   ];
   readonly reportes = computed(() =>
     this.compacto()

@@ -24,6 +24,11 @@ public class AulaServiceImplement implements AulaServiceInterface {
     public Optional<Aula> listId(Long id){return IAR.findById(id);}
 
     @Override
+    public List<Object[]> infraestructuraPorDepartamento(String departamento) {
+        return IAR.infraestructuraPorDepartamento(departamento);
+    }
+
+    @Override
     public void delete(Long id){IAR.deleteById(id);}
     public java.util.List<Object[]> pagina(String texto,int limite,int desplazamiento) {return IAR.pagina(texto,limite,desplazamiento);}
     public long contarPagina(String texto) {return IAR.contarPagina(texto);}

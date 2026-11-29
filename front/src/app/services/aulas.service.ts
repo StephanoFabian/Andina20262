@@ -3,6 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Aula } from '../models/Aula';
 import { Pagina } from '../models/modulo';
 import { environment } from '../../environments/environment';
+import { InfraestructuraPorDepartamento } from '../models/InfraestructuraPorDepartamento';
 @Injectable({ providedIn: 'root' })
 export class AulaService {
   private readonly http = inject(HttpClient);
@@ -28,5 +29,11 @@ export class AulaService {
     return this.http.delete(`${this.url}/${dto.idAula}`, {
       responseType: 'text',
     });
+  }
+  reporteInfraestructuraPorDepartamento(departamento = '') {
+    return this.http.get<InfraestructuraPorDepartamento[]>(
+      `${this.url}/reportes/infraestructura-por-departamento`,
+      { params: { departamento } },
+    );
   }
 }
