@@ -39,10 +39,9 @@
   @if (errorIncidencias()) {
   <div class="mensaje-error" role="alert">{{ errorIncidencias() }}</div>
   } @if (incidencias().datos; as datos) { @if (datos.length > 0) {
-  <app-grafico-barras
-    titulo="Total de incidencias por colegio"
-    [datos]="barrasIncidencias()"
-    digitos="1.0-0"
+  <app-grafico-pastel
+    [titulo]="tituloPastel()"
+    [datos]="datosPastel()"
   />
   }
   <div class="tabla-contenedor">
