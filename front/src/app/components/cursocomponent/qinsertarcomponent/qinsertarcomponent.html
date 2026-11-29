@@ -1,27 +1,56 @@
-<div class="container">
-    <div>
-        <h2>Registro de Curso</h2>
-    </div>
-    <div>
-        <form [formGroup]="formCurso" (ngSubmit)="insertarCurso()">
-            <mat-form-field class="example-full-width">
-                <mat-label>Nombre de Curso</mat-label>
-                <input matInput placeholder="Historia" formControlName="nombre">
-            </mat-form-field>
-            <br>
-            <mat-form-field class="example-full-width">
-                <mat-label>Descripción Breve</mat-label>
-                <textarea matInput placeholder="En tiempos antiguos..." formControlName="descripcion"></textarea>
-            </mat-form-field>
-            <br>
-            <mat-form-field class="example-full-width">
-                <mat-label>Area o Campo relacionado</mat-label>
-                <input matInput placeholder="Sociales" formControlName="area">
-            </mat-form-field>
-            <br>                                  
-            <button matButton type="submit">Registrar</button>
+<section class="page narrow">
+  <a class="back-link" routerLink="/cursos">← Volver a cursos</a>
+  <h1>{{ edicion() ? 'Editar curso' : 'Registro de Curso' }}</h1>
 
-        </form>
-        <p>{{ mensaje }}</p>
-    </div>
-</div>
+  <div class="panel form-panel">
+    @if (mensaje()) {
+      <p class="notice error" role="alert">{{ mensaje() }}</p>
+    }
+
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+      <mat-form-field appearance="outline">
+        <mat-label>Nombre de Curso</mat-label>
+        <input
+          matInput
+          formControlName="nombre"
+          placeholder="Historia"
+          maxlength="50"
+        />
+        <mat-error>{{ error('nombre') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Descripción Breve</mat-label>
+        <textarea
+          matInput
+          formControlName="descripcion"
+          placeholder="En tiempos antiguos..."
+          maxlength="150"
+        ></textarea>
+        <mat-error>{{ error('descripcion') }}</mat-error>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Area o Campo relacionado</mat-label>
+        <input
+          matInput
+          formControlName="area"
+          placeholder="Sociales"
+          maxlength="50"
+        />
+        <mat-error>{{ error('area') }}</mat-error>
+      </mat-form-field>
+
+      <div class="form-actions full-width">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="guardando() || cargando() || cargaFallida()"
+        >
+          {{ edicion() ? 'Actualizar registro' : 'Guardar registro' }}
+        </button>
+        <a mat-stroked-button routerLink="/cursos">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</section>
