@@ -1,59 +1,85 @@
-import { Component } from '@angular/core';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { Sasignacion } from '../../../services/sasignacion';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { AsignacionDTOInsert } from '../../../models/AsignacionDTOInsert';
+import { Router, RouterLink } from '@angular/router';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { AsignacionDTOInsert } from '../../../models/AsignacionDTOInsert';
+import { Sasignacion } from '../../../services/sasignacion';
+
+import { mensajeError } from '../../../services/errores';
+import { mensajeCampo, noVacio } from '../../compartido/validadores';
 
 @Component({
   selector: 'app-asiginsertarcomponent',
-  providers: [provideNativeDateAdapter()],
-  imports: [MatInputModule, MatButtonModule, ReactiveFormsModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+  ],
   templateUrl: './asiginsertarcomponent.html',
   styleUrl: './asiginsertarcomponent.css',
 })
 export class Asiginsertarcomponent {
-  formAsignacion: any;
-  mensaje: string = '';
+  private readonly aS = inject(Sasignacion);
+  private readonly router = inject(Router);
+  private readonly snack = inject(MatSnackBar);
 
-  constructor(
-    private aS: Sasignacion,
-    private fb: FormBuilder,
-  ) {
-    this.formAsignacion = fb.group({
-      aula: ['', Validators.required],
-      curso: ['', Validators.required],
-      periodo: ['', Validators.required],
-      persona: ['', Validators.required],
-      modalidad: ['', Validators.required],
-      horas: ['', Validators.required],
-      colegio: ['', Validators.required],
-    });
+  readonly id = input<string>();
+  readonly edicion = computed(() => !!this.id());
+  readonly guardando = signal(false);
+  readonly mensaje = signal('');
+
+  readonly form = inject(FormBuilder).group({
+    aula: [null as number | null, [Validators.required]],
+    curso: [null as number | null, [Validators.required]],
+    periodo: [null as number | null, [Validators.required]],
+    persona: [null as number | null, [Validators.required]],
+    modalidad: ['', [Validators.required, noVacio, Validators.maxLength(40)]],
+    horas: [null as number | null, [Validators.required, Validators.min(1)]],
+    colegio: [null as number | null, [Validators.required]],
+  });
+
+  error(campo: string): string {
+    return mensajeCampo(this.form.get(campo)!)!;
   }
 
-  insertarasignacion() {
-    if (this.formAsignacion.invalid) {
-      this.mensaje = 'Por favor complete todos los campos correctos';
+  guardar(): void {
+    if (this.guardando()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.mensaje.set('Por favor complete todos los campos correctos');
       return;
     }
-    const str: AsignacionDTOInsert = {
-      id_asignacion: 0,
-      id_aula: this.formAsignacion.value.aula,
-      id_curso: this.formAsignacion.value.curso,
-      id_periodo: this.formAsignacion.value.periodo,
-      id_persona: this.formAsignacion.value.persona,
-      modalidad: this.formAsignacion.value.modalidad,
-      horassemanales: this.formAsignacion.value.horas,
-      id_colegio: this.formAsignacion.value.colegio,
-    }
-    this.aS.insertAsignacion(str).subscribe({
-      next:(respuesta) =>{
-        this.mensaje = 'Asignacion registrada'
-        this.formAsignacion.reset
-      },error: (error) => {
-        this.mensaje = 'Error al insertar el curso: ' + error.message
-      }
-    })
+
+    const v = this.form.getRawValue();
+    const dto: AsignacionDTOInsert = {
+      id_asignacion: this.edicion() ? Number(this.id()) : 0,
+      id_aula: Number(v.aula),
+      id_curso: Number(v.curso),
+      id_periodo: Number(v.periodo),
+      id_persona: Number(v.persona),
+      modalidad: String(v.modalidad ?? '').trim(),
+      horassemanales: Number(v.horas),
+      id_colegio: Number(v.colegio),
+    };
+
+    this.guardando.set(true);
+    this.mensaje.set('');
+
+    this.aS.insertAsignacion(dto).subscribe({
+      next: () => {
+        this.snack.open('Asignacion registrada', 'Cerrar', { duration: 3500 });
+        void this.router.navigate(['/asignacion/listar']);
+      },
+      error: (err) => {
+        this.guardando.set(false);
+        this.mensaje.set(mensajeError(err));
+      },
+    });
   }
 }

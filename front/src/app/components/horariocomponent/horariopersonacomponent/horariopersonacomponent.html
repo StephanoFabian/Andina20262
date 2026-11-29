@@ -1,36 +1,47 @@
-<div class="contenedor-horarios">
-  @if (horariosPorDia.length > 0) {
-    <h2 class="titulo-seccion">
-      Horarios de {{ horariosPorDia[0].items[0].nombrePersona }}
-    </h2>
+<section class="page">
+  <app-encabezado modulo="mi horario" [total]="dataSource().length" />
+
+  <div class="panel">
+    @if (error()) {
+      <div class="notice error" role="alert">{{ error() }}</div>
+    }
+
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    @if (!cargando() && horariosPorDia().length === 0 && !error()) {
+      <app-estado-vacio
+        entidad="horarios asignados"
+        icono="event_available"
+        [cargando]="cargando()"
+      />
+    }
 
     <div class="dias-grid">
-      @for (grupo of horariosPorDia; track grupo.dia) {
-        <mat-card class="dia-card" appearance="outlined">
+      @for (grupo of horariosPorDia(); track grupo.dia) {
+        <mat-card appearance="outlined" class="dia-card">
           <mat-card-header>
             <mat-card-title>{{ grupo.dia }}</mat-card-title>
-            <mat-card-subtitle>{{ grupo.items.length }} clase(s)</mat-card-subtitle>
           </mat-card-header>
 
-          <mat-card-content class="lista-bloques">
+          <mat-card-content>
             @for (item of grupo.items; track item.id_horario) {
               <div class="bloque-horario">
-                <div class="rango-horas">
-                  {{ item.horaInicio }} - {{ item.horaFin }}
+                <div class="hora-rango">
+                  <mat-icon aria-hidden="true">schedule</mat-icon>
+                  <span>{{ item.horaInicio }} - {{ item.horaFin }}</span>
                 </div>
-                <div class="curso">{{ item.nombreCurso }}</div>
-                <div class="aula">Aula: {{ item.nombreAula }}</div>
+                <div class="detalle-curso">
+                  <strong>{{ item.nombreCurso }}</strong>
+                  <span>Aula: {{ item.nombreAula }}</span>
+                  <span>Asignación #{{ item.idAsignacion }}</span>
+                </div>
               </div>
             }
           </mat-card-content>
         </mat-card>
       }
     </div>
-  } @else {
-    <mat-card appearance="outlined">
-      <mat-card-content>
-        <p class="mensaje-vacio">No hay horarios registrados para esta persona.</p>
-      </mat-card-content>
-    </mat-card>
-  }
-</div>
+  </div>
+</section>

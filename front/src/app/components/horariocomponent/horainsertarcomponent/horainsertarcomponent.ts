@@ -1,59 +1,87 @@
-import { Component } from '@angular/core';
-import { provideNativeDateAdapter } from '@angular/material/core';
-import { Shorario } from '../../../services/shorario';
+import { Component, computed, inject, input, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
-import { HorarioInsertDTO } from '../../../models/HorarioInsertDTO';
+import { Router, RouterLink } from '@angular/router';
+import { provideNativeDateAdapter } from '@angular/material/core';
+import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
-import {MatTimepickerModule} from '@angular/material/timepicker';
+import { MatTimepickerModule } from '@angular/material/timepicker';
+import { MatSnackBar } from '@angular/material/snack-bar';
+
+import { HorarioInsertDTO } from '../../../models/HorarioInsertDTO';
+import { Shorario } from '../../../services/shorario';
+
+import { mensajeError } from '../../../services/errores';
+import { mensajeCampo, noVacio } from '../../compartido/validadores';
 
 @Component({
   selector: 'app-horainsertarcomponent',
   providers: [provideNativeDateAdapter()],
-  imports: [MatInputModule, MatButtonModule, ReactiveFormsModule, MatTimepickerModule],
+  imports: [
+    ReactiveFormsModule,
+    RouterLink,
+    MatFormFieldModule,
+    MatInputModule,
+    MatButtonModule,
+    MatTimepickerModule,
+  ],
   templateUrl: './horainsertarcomponent.html',
   styleUrl: './horainsertarcomponent.css',
 })
 export class Horainsertarcomponent {
-  formHorario: any;
-  mensaje: string = '';
+  private readonly sH = inject(Shorario);
+  private readonly router = inject(Router);
+  private readonly snack = inject(MatSnackBar);
 
-  constructor(
-    private sH: Shorario,
-    private fb: FormBuilder,
-  ) {
-    this.formHorario = fb.group({
-      dia: ['', Validators.required],
-      inicio: ['', Validators.required],
-      fin: ['', Validators.required],
-      asignacion: ['', Validators.required],
-    });
+  readonly id = input<string>();
+  readonly edicion = computed(() => !!this.id());
+  readonly guardando = signal(false);
+  readonly mensaje = signal('');
+
+  readonly form = inject(FormBuilder).group({
+    dia: ['', [Validators.required, noVacio, Validators.maxLength(30)]],
+    inicio: [null as unknown, [Validators.required]],
+    fin: [null as unknown, [Validators.required]],
+    asignacion: [null as number | null, [Validators.required]],
+  });
+
+  error(campo: string): string {
+    return mensajeCampo(this.form.get(campo)!)!;
   }
 
-  insertarHorario() {
-    if (this.formHorario.invalid) {
-      this.mensaje = 'Por favor complete todos los campos correctamente.';
+  guardar(): void {
+    if (this.guardando()) return;
+    if (this.form.invalid) {
+      this.form.markAllAsTouched();
+      this.mensaje.set('Por favor complete todos los campos correctamente.');
       return;
     }
 
-    const str: HorarioInsertDTO = {
-      id_horario: 0,
-      diaSemana: this.formHorario.value.dia,
-      horaInicio: this.formatearHora24h(this.formHorario.value.inicio),
-      horaFin: this.formatearHora24h(this.formHorario.value.fin),
-      idAsignacion: this.formHorario.value.asignacion,
+    const v = this.form.getRawValue();
+    const dto: HorarioInsertDTO = {
+      id_horario: this.edicion() ? Number(this.id()) : 0,
+      diaSemana: String(v.dia ?? '').trim(),
+      horaInicio: this.formatearHora24h(v.inicio),
+      horaFin: this.formatearHora24h(v.fin),
+      idAsignacion: Number(v.asignacion),
     };
-    this.sH.insertHorario(str).subscribe({
-      next: (respuesta) => {
-        this.mensaje = 'Horario registrado';
-        this.formHorario.reset();
+
+    this.guardando.set(true);
+    this.mensaje.set('');
+
+    this.sH.insertHorario(dto).subscribe({
+      next: () => {
+        this.snack.open('Horario registrado', 'Cerrar', { duration: 3500 });
+        void this.router.navigate(['/horario/listar']);
       },
-      error: (error) => {
-        this.mensaje = 'Error al insertar el horario: ' + error.message;
+      error: (err) => {
+        this.guardando.set(false);
+        this.mensaje.set(mensajeError(err));
       },
     });
   }
-private formatearHora24h(valor: unknown): string {
+
+  private formatearHora24h(valor: unknown): string {
     if (!valor) {
       return '';
     }
@@ -66,13 +94,11 @@ private formatearHora24h(valor: unknown): string {
 
     const texto = String(valor).trim();
 
-    // Si ya viene en formato 24h ("H:mm", "HH:mm" o "HH:mm:ss")
     const match24h = texto.match(/^(\d{1,2}):(\d{2})(?::\d{2})?$/);
     if (match24h) {
       return `${match24h[1].padStart(2, '0')}:${match24h[2]}`;
     }
 
-    // Si viene en formato 12h ("12:30 AM", "4:00 PM", etc.)
     const match12h = texto.match(/^(\d{1,2}):(\d{2})\s*(AM|PM)$/i);
     if (match12h) {
       let horas = Number(match12h[1]);

@@ -1,10 +1,18 @@
-import { ChangeDetectorRef, Component, OnInit } from '@angular/core';
-import {MatTableModule} from '@angular/material/table';
+import { ChangeDetectorRef, Component, inject, OnInit, signal } from '@angular/core';
+import {MatTableDataSource, MatTableModule} from '@angular/material/table';
 import { CursoDTOList } from '../../../models/CursoDTOList';
 import { Scurso } from '../../../services/scurso';
 import {MatIconModule} from '@angular/material/icon';
 import {MatButtonModule} from '@angular/material/button'
 import { RouterLink } from '@angular/router';
+import { AuthService } from '../../../core/auth.service';
+import { MatDialog } from '@angular/material/dialog';
+import { MatSnackBar } from '@angular/material/snack-bar';
+import { mensajeError } from '../../../services/errores';
+import { PageEvent } from '@angular/material/paginator';
+import { confirmar } from '../../compartido/confirmar-dialogo/confirmar-dialogo';
+import { filter, switchMap } from 'rxjs';
+import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-qlistarcomponent',
@@ -14,37 +22,97 @@ import { RouterLink } from '@angular/router';
 })
 export class Qlistarcomponent implements OnInit {
 
-  displayedColumns: string[] =  ['c1', 'c2', 'c3', 'c4', 'c5'];
-  dataSource: CursoDTOList[]=[]
-  constructor(private qService:Scurso,
-    private cdr:ChangeDetectorRef
-  ){}
+  private readonly qService = inject(Scurso);
+  private readonly auth = inject(AuthService);
+  private readonly dialog = inject(MatDialog);
+  private readonly snack = inject(MatSnackBar);
+  private readonly cdr = inject(ChangeDetectorRef);
+
+  displayedColumns: string[] = ['c1', 'c2', 'c3', 'c4', 'c5'];
+  dataSource = new MatTableDataSource<CursoDTOList>([]);
+
+  readonly busqueda = new FormControl('', { nonNullable: true });
+  readonly cargando = signal(false);
+  readonly total = signal(0);
+  readonly error = signal('');
+  page = 0;
+  size = 10;
 
   ngOnInit(): void {
-    this.obtenercursos();
+    this.cargar();
   }
 
-obtenercursos(){
-  this.qService.lista().subscribe({
-      next: data => {
-        this.dataSource = data;
-        this.cdr.detectChanges();
-      }, error: err => {
-        console.log('Ocurrió un error!!', err);
-        this.cdr.detectChanges();
-      }
-    })
-}
-eliminarCurso(id:number){
-  this.qService.delete(id).subscribe({
-      next:()=>{
-        this.obtenercursos()
-        this.cdr.detectChanges();
-      },error:err=>{
-        console.log('Ocurrió un error!!', err);
-        this.cdr.detectChanges();
-      }
-    })
-}
+  puedeEscribir(): boolean {
+    return ['ADMIN', 'ADMIN_ESCUELA', 'ESPECIALISTA', 'LOCAL'].some((rol) =>
+      this.auth.roles().includes(rol)
+    );
+  }
 
+  cargar(): void {
+    this.cargando.set(true);
+    this.error.set('');
+
+    const filtro = this.busqueda.value.trim();
+
+    this.qService.lista().subscribe({
+      next: (data) => {
+        const filtrados = filtro
+          ? data.filter((item) =>
+              (item.nombre_curso ?? '').toLowerCase().includes(filtro.toLowerCase())
+            )
+          : data;
+
+        this.total.set(filtrados.length);
+
+        const inicio = this.page * this.size;
+        this.dataSource.data = filtrados.slice(inicio, inicio + this.size);
+        this.cargando.set(false);
+
+        if (this.page > 0 && !this.dataSource.data.length) {
+          this.page--;
+          this.cargar();
+          return;
+        }
+
+        this.cdr.detectChanges();
+      },
+      error: (err) => {
+        this.error.set(mensajeError(err));
+        this.cargando.set(false);
+        this.cdr.detectChanges();
+      },
+    });
+  }
+
+  buscar(): void {
+    this.page = 0;
+    this.cargar();
+  }
+
+  paginar(e: PageEvent): void {
+    this.page = e.pageIndex;
+    this.size = e.pageSize;
+    this.cargar();
+  }
+eliminarCurso(curso: CursoDTOList): void {
+    confirmar(this.dialog, {
+      titulo: 'Eliminar registro',
+      mensaje: '¿Eliminar el registro seleccionado?',
+    })
+      .pipe(
+        filter(Boolean),
+        switchMap(() => this.qService.delete((curso as any).id))
+      )
+      .subscribe({
+        next: () => {
+          this.snack.open('Registro eliminado', 'Cerrar', { duration: 3500 });
+          this.cargar();
+        },
+        error: (err) => {
+          this.error.set(mensajeError ? mensajeError(err) : 'Ocurrió un error!!');
+          console.log('Ocurrió un error!!', err);
+          this.cdr.detectChanges();
+        },
+      });
+  }
 }

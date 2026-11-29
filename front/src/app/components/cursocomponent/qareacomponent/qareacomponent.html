@@ -1,57 +1,75 @@
-<div class="container">
+<section class="page narrow">
+  <a class="back-link" routerLink="/curso/listar">← Volver a cursos</a>
+  <h1>Buscar Cursos por Area</h1>
 
-    <h2>Buscar Cursos por Area</h2>
+  <div class="panel">
+    <div class="table-tools">
+      <mat-form-field appearance="outline">
+        <mat-label>Área del curso</mat-label>
+        <input
+          matInput
+          type="text"
+          [(ngModel)]="areaSeleccionada"
+          placeholder="Ej. Matemática"
+          (keyup.enter)="buscarporArea()"
+        />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-        <mat-label>Seleccione el Area a buscar</mat-label>
-
-    <!-- <mat-select [(value)]="areaSeleccionada">
-            @for (est of estados; track est.value) {
-            <mat-option [value]="est.value">
-                {{ est.viewValue }}
-            </mat-option>
-            }
-        </mat-select>
--->
-
-        <input matInput placeholder="Indique el area" type="text" [(ngModel)]="areaSeleccionada">
-    </mat-form-field>
-
-    <button mat-raised-button color="primary" (click)="buscarporArea()">
+      <button
+        mat-flat-button
+        type="button"
+        [disabled]="cargando()"
+        (click)="buscarporArea()"
+      >
+        <mat-icon aria-hidden="true">search</mat-icon>
         Buscar
-    </button>
+      </button>
+    </div>
 
-    @if (mensaje) {
-    <p>{{ mensaje }}</p>
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
     }
 
-    @if (dataSource.length > 0) {
+    @if (mensaje()) {
+      <p class="notice" role="alert">{{ mensaje() }}</p>
+    }
 
-    <table mat-table [dataSource]="dataSource" class="mat-shadow-2">
+    <div class="table-scroll">
+      <table mat-table [dataSource]="dataSource" class="mat-shadow-2">
         <ng-container matColumnDef="c1">
-            <th mat-header-cell *matHeaderCellDef> ID </th>
-            <td mat-cell *matCellDef="let element"> {{element.idStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">{{ element.id_curso ?? '-' }}</td>
         </ng-container>
 
-        <!-- Name Column -->
         <ng-container matColumnDef="c2">
-            <th mat-header-cell *matHeaderCellDef> Streamming </th>
-            <td mat-cell *matCellDef="let element"> {{element.nameStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>Curso</th>
+          <td mat-cell *matCellDef="let element">{{ element.nombre_curso }}</td>
         </ng-container>
 
-        <!-- Weight Column -->
         <ng-container matColumnDef="c3">
-            <th mat-header-cell *matHeaderCellDef> Fecha de Lanzamiento </th>
-            <td mat-cell *matCellDef="let element"> {{element.launchDateStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>Area</th>
+          <td mat-cell *matCellDef="let element">{{ element.area }}</td>
         </ng-container>
 
-        <!-- Symbol Column -->
         <ng-container matColumnDef="c4">
-            <th mat-header-cell *matHeaderCellDef> Precio </th>
-            <td mat-cell *matCellDef="let element"> {{element.priceStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>Descripción</th>
+          <td mat-cell *matCellDef="let element">{{ element.descripcion ?? '-' }}</td>
         </ng-container>
+
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-    </table>
-    }
-</div>
+
+        <tr class="mat-mdc-row" *matNoDataRow>
+          <td class="mat-mdc-cell celda-vacia" [attr.colspan]="displayedColumns.length">
+            <app-estado-vacio
+              entidad="cursos"
+              icono="menu_book"
+              [cargando]="cargando()"
+              [busqueda]="areaSeleccionada"
+            />
+          </td>
+        </tr>
+      </table>
+    </div>
+  </div>
+</section>
