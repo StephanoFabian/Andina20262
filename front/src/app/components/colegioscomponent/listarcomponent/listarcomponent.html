@@ -1,10 +1,15 @@
 <section class="page">
   <app-encabezado modulo="colegios" [total]="total()">
-    @if (puedeEscribir()) {
-      <a mat-flat-button routerLink="/colegios/insertar">
-        <mat-icon aria-hidden="true">add</mat-icon>Nuevo registro
+    <div>
+      <a mat-stroked-button routerLink="/colegios/reportes">
+        <mat-icon aria-hidden="true">bar_chart</mat-icon>Reportes
       </a>
-    }
+      @if (puedeEscribir()) {
+        <a mat-flat-button routerLink="/colegios/insertar">
+          <mat-icon aria-hidden="true">add</mat-icon>Nuevo registro
+        </a>
+      }
+    </div>
   </app-encabezado>
 
   <div class="panel">
