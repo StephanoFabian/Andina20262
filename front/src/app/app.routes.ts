@@ -387,5 +387,136 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'personas',
+    canActivate: [authGuard, lecturaGuard],
+    loadComponent: () =>
+      import('./components/personascomponent/personascomponent').then(
+        (m) => m.PersonaComponent,
+      ),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'listar' },
+      {
+        path: 'listar',
+        loadComponent: () =>
+          import('./components/personascomponent/listarcomponent/listarcomponent').then(
+            (m) => m.PersonaListarComponent,
+          ),
+      },
+      {
+        path: 'reportes',
+        canActivate: [escrituraGuard],
+        data: { modulo: 'personas' },
+        loadComponent: () =>
+          import('./components/personascomponent/reportecomponent/reportecomponent').then(
+            (m) => m.PersonaReporteComponent,
+          ),
+      },
+      {
+        path: 'insertar',
+        canActivate: [escrituraGuard],
+        data: { modulo: 'personas' },
+        loadComponent: () =>
+          import('./components/personascomponent/insertarcomponent/insertarcomponent').then(
+            (m) => m.PersonaInsertarComponent,
+          ),
+      },
+      {
+        path: 'editar/:id',
+        canActivate: [escrituraGuard],
+        data: { modulo: 'personas' },
+        loadComponent: () =>
+          import('./components/personascomponent/actualizarcomponent/actualizarcomponent').then(
+            (m) => m.PersonaActualizarComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: 'roles',
+    canActivate: [authGuard, lecturaGuard],
+    loadComponent: () =>
+      import('./components/rolescomponent/rolescomponent').then(
+        (m) => m.RolComponent,
+      ),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'listar' },
+      {
+        path: 'listar',
+        loadComponent: () =>
+          import('./components/rolescomponent/listarcomponent/listarcomponent').then(
+            (m) => m.RolListarComponent,
+          ),
+      },
+      {
+        path: 'reportes',
+        loadComponent: () =>
+          import('./components/rolescomponent/reportecomponent/reportecomponent').then(
+            (m) => m.RolReporteComponent,
+          ),
+      },
+      {
+        path: 'insertar',
+        canActivate: [escrituraGuard],
+        data: { modulo: 'roles' },
+        loadComponent: () =>
+          import('./components/rolescomponent/insertarcomponent/insertarcomponent').then(
+            (m) => m.RolInsertarComponent,
+          ),
+      },
+      {
+        path: 'editar/:id',
+        canActivate: [escrituraGuard],
+        data: { modulo: 'roles' },
+        loadComponent: () =>
+          import('./components/rolescomponent/actualizarcomponent/actualizarcomponent').then(
+            (m) => m.RolActualizarComponent,
+          ),
+      },
+    ],
+  },
+  {
+    path: 'perfiles-academicos',
+    canActivate: [authGuard, lecturaGuard],
+    loadComponent: () =>
+      import('./components/perfiles-academicoscomponent/perfiles-academicoscomponent').then(
+        (m) => m.PerfilAcademicoComponent,
+      ),
+    children: [
+      { path: '', pathMatch: 'full', redirectTo: 'listar' },
+      {
+        path: 'listar',
+        loadComponent: () =>
+          import('./components/perfiles-academicoscomponent/listarcomponent/listarcomponent').then(
+            (m) => m.PerfilAcademicoListarComponent,
+          ),
+      },
+      {
+        path: 'reportes',
+        loadComponent: () =>
+          import('./components/perfiles-academicoscomponent/reportecomponent/reportecomponent').then(
+            (m) => m.PerfilAcademicoReporteComponent,
+          ),
+      },
+      {
+        path: 'insertar',
+        canActivate: [escrituraGuard],
+        data: { modulo: 'perfiles-academicos' },
+        loadComponent: () =>
+          import('./components/perfiles-academicoscomponent/insertarcomponent/insertarcomponent').then(
+            (m) => m.PerfilAcademicoInsertarComponent,
+          ),
+      },
+      {
+        path: 'editar/:id',
+        canActivate: [escrituraGuard],
+        data: { modulo: 'perfiles-academicos' },
+        loadComponent: () =>
+          import('./components/perfiles-academicoscomponent/actualizarcomponent/actualizarcomponent').then(
+            (m) => m.PerfilAcademicoActualizarComponent,
+          ),
+      },
+    ],
+  },
   { path: '**', redirectTo: '' },
 ];
