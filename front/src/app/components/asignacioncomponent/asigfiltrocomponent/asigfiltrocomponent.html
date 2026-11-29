@@ -1,50 +1,95 @@
-<div class="container">
+<section class="page">
+  <app-encabezado modulo="asignaciones por horas" [total]="total()" />
 
-    <h2>Buscar Cursos por Area</h2>
+  <div class="panel">
+    <form class="table-tools" [formGroup]="rangoForm" (ngSubmit)="buscarentreHoras()">
+      <mat-form-field appearance="outline">
+        <mat-label>Mínimo horas semanales</mat-label>
+        <input matInput type="number" min="0" formControlName="minimo" />
+      </mat-form-field>
 
-    <mat-form-field appearance="outline">
-        <mat-label>Seleccione el Area a buscar</mat-label>
+      <mat-form-field appearance="outline">
+        <mat-label>Máximo horas semanales</mat-label>
+        <input matInput type="number" min="0" formControlName="maximo" />
+      </mat-form-field>
 
-    <input matInput placeholder="Minimo rango" type="number" [(ngModel)]="minimo">
-    <input matInput placeholder="Maximo rango" type="number" [(ngModel)]="maximo">
-
-    </mat-form-field>
-
-    <button mat-raised-button color="primary" (click)="buscarentreHoras()">
+      <button
+        mat-flat-button
+        class="boton-buscar"
+        type="submit"
+        [disabled]="cargando()"
+      >
+        <mat-icon aria-hidden="true">filter_alt</mat-icon>
         Buscar
-    </button>
+      </button>
+    </form>
 
-    @if (mensaje) {
-    <p>{{ mensaje }}</p>
+    @if (error()) {
+      <div class="notice error" role="alert">{{ error() }}</div>
     }
 
-    @if (dataSource.length > 0) {
+    @if (mensaje()) {
+      <div class="notice" role="status">{{ mensaje() }}</div>
+    }
 
-    <table mat-table [dataSource]="dataSource" class="mat-shadow-2">
+    @if (cargando()) {
+      <mat-progress-bar mode="indeterminate" />
+    }
+
+    <div class="table-scroll">
+      <table mat-table [dataSource]="dataSource" class="mat-shadow-2">
         <ng-container matColumnDef="c1">
-            <th mat-header-cell *matHeaderCellDef> ID </th>
-            <td mat-cell *matCellDef="let element"> {{element.idStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>ID</th>
+          <td mat-cell *matCellDef="let element">{{ element.id_asignacion }}</td>
         </ng-container>
 
-        <!-- Name Column -->
         <ng-container matColumnDef="c2">
-            <th mat-header-cell *matHeaderCellDef> Streamming </th>
-            <td mat-cell *matCellDef="let element"> {{element.nameStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>Curso</th>
+          <td mat-cell *matCellDef="let element">{{ element.id_curso }}</td>
         </ng-container>
 
-        <!-- Weight Column -->
         <ng-container matColumnDef="c3">
-            <th mat-header-cell *matHeaderCellDef> Fecha de Lanzamiento </th>
-            <td mat-cell *matCellDef="let element"> {{element.launchDateStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>Aula</th>
+          <td mat-cell *matCellDef="let element">{{ element.id_aula }}</td>
         </ng-container>
 
-        <!-- Symbol Column -->
         <ng-container matColumnDef="c4">
-            <th mat-header-cell *matHeaderCellDef> Precio </th>
-            <td mat-cell *matCellDef="let element"> {{element.priceStreaming}} </td>
+          <th mat-header-cell *matHeaderCellDef>Modalidad</th>
+          <td mat-cell *matCellDef="let element">{{ element.modalidad }}</td>
         </ng-container>
+
+        <ng-container matColumnDef="c5">
+          <th mat-header-cell *matHeaderCellDef>Horas (sem)</th>
+          <td mat-cell *matCellDef="let element">{{ element.horassemanales }}</td>
+        </ng-container>
+
+        <ng-container matColumnDef="c6">
+          <th mat-header-cell *matHeaderCellDef>Persona</th>
+          <td mat-cell *matCellDef="let element">{{ element.id_persona }}</td>
+        </ng-container>
+
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
-    </table>
-    }
-</div>
+
+        <tr class="mat-mdc-row" *matNoDataRow>
+          <td class="mat-mdc-cell celda-vacia" [attr.colspan]="displayedColumns.length">
+            <app-estado-vacio
+              entidad="asignaciones en el rango"
+              icono="schedule"
+              [cargando]="cargando()"
+              [busqueda]="busco() ? 'filtro por horas' : ''"
+            />
+          </td>
+        </tr>
+      </table>
+    </div>
+
+    <mat-paginator
+      [length]="total()"
+      [pageIndex]="page"
+      [pageSize]="size"
+      [pageSizeOptions]="[10, 25, 50, 100]"
+      (page)="paginar($event)"
+    />
+  </div>
+</section>
