@@ -43,7 +43,7 @@ export class PerfilAcademicoListarComponent implements OnInit {
   private readonly dialog = inject(MatDialog);
   private readonly snack = inject(MatSnackBar);
   readonly dataSource = new MatTableDataSource<PerfilAcademico>([]);
-  readonly displayedColumns = ['idPerfilAcademico', 'detallePA', 'notasPA', 'acciones'];
+  readonly displayedColumns = ['idPerfilAcademico', 'nombrePersona', 'detallePA', 'notasPA', 'acciones'];
   readonly busqueda = new FormControl('', { nonNullable: true });
   readonly cargando = signal(false);
   readonly error = signal('');

@@ -15,6 +15,11 @@ public class PerfilAcademico {
     @Column(name = "notasPA", nullable = false)
     private Double notasPA;
 
+    // Estudiante al que pertenece el perfil (opcional para los perfiles antiguos)
+    @ManyToOne
+    @JoinColumn(name = "id_persona")
+    private Persona persona;
+
     public PerfilAcademico() {
     }
 
@@ -46,5 +51,13 @@ public class PerfilAcademico {
 
     public void setNotasPA(Double notasPA) {
         this.notasPA = notasPA;
+    }
+
+    public Persona getPersona() {
+        return persona;
+    }
+
+    public void setPersona(Persona persona) {
+        this.persona = persona;
     }
 }

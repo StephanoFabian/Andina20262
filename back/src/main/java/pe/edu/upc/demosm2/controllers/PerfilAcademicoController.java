@@ -2,6 +2,8 @@ package pe.edu.upc.demosm2.controllers;
 
 import pe.edu.upc.demosm2.dtos.PerfilAcademicoDTO;
 import pe.edu.upc.demosm2.entities.PerfilAcademico;
+import pe.edu.upc.demosm2.entities.Persona;
+import org.springframework.security.core.Authentication;
 import pe.edu.upc.demosm2.serviceinterfaces.IPerfilAcademicoService;
 import org.modelmapper.ModelMapper;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -25,7 +27,7 @@ public class PerfilAcademicoController {
     public ResponseEntity<List<PerfilAcademicoDTO>> listar() {
         ModelMapper m = new ModelMapper();
         List<PerfilAcademicoDTO> lista = paS.list().stream()
-                .map(x -> m.map(x, PerfilAcademicoDTO.class))
+                .map(this::aDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(lista);
     }
@@ -33,10 +35,8 @@ public class PerfilAcademicoController {
     @PostMapping("/nuevo")
     @PreAuthorize("hasAnyRole('ADMIN','ADMIN_ESCUELA','ESPECIALISTA','LOCAL')")
     public ResponseEntity<PerfilAcademicoDTO> registrar(@RequestBody PerfilAcademicoDTO dto) {
-        ModelMapper m = new ModelMapper();
-        PerfilAcademico x = m.map(dto, PerfilAcademico.class);
-        PerfilAcademico srv = paS.insert(x);
-        return ResponseEntity.status(HttpStatus.CREATED).body(m.map(srv, PerfilAcademicoDTO.class));
+        PerfilAcademico srv = paS.insert(aEntidad(dto));
+        return ResponseEntity.status(HttpStatus.CREATED).body(aDTO(srv));
     }
 
     @GetMapping("/{id}")
@@ -44,7 +44,7 @@ public class PerfilAcademicoController {
         ModelMapper m = new ModelMapper();
         Optional<PerfilAcademico> x = paS.listId(id);
         if (x.isPresent()) {
-            return ResponseEntity.ok(m.map(x.get(), PerfilAcademicoDTO.class));
+            return ResponseEntity.ok(aDTO(x.get()));
         } else {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body("Perfil académico no encontrado");
         }
@@ -53,10 +53,9 @@ public class PerfilAcademicoController {
     @PutMapping("/actualiza")
     @PreAuthorize("hasAnyRole('ADMIN','ADMIN_ESCUELA','ESPECIALISTA','LOCAL')")
     public ResponseEntity<?> actualizar(@RequestBody PerfilAcademicoDTO dto) {
-        ModelMapper m = new ModelMapper();
-        PerfilAcademico x = m.map(dto, PerfilAcademico.class);
+        PerfilAcademico x = aEntidad(dto);
         paS.update(x);
-        return ResponseEntity.ok(m.map(x, PerfilAcademicoDTO.class));
+        return ResponseEntity.ok(aDTO(paS.listId(x.getIdPerfilAcademico()).orElse(x)));
     }
 
     @DeleteMapping("/{id}")
@@ -76,7 +75,7 @@ public class PerfilAcademicoController {
     public ResponseEntity<List<PerfilAcademicoDTO>> listarPerfilesConNotaMenorA(@PathVariable Double nota) {
         ModelMapper m = new ModelMapper();
         List<PerfilAcademicoDTO> lista = paS.listarPerfilesConNotaMenorA(nota).stream()
-                .map(x -> m.map(x, PerfilAcademicoDTO.class))
+                .map(this::aDTO)
                 .collect(Collectors.toList());
         return ResponseEntity.ok(lista);
     }
@@ -93,6 +92,54 @@ public class PerfilAcademicoController {
         dto.setIdPerfilAcademico((fila[0] == null ? null : ((Number)fila[0]).longValue()));
         dto.setDetallePA((fila[1] == null ? null : (String)fila[1]));
         dto.setNotasPA((fila[2] == null ? null : ((Number)fila[2]).doubleValue()));
+        dto.setIdPersona((fila[3] == null ? null : ((Number)fila[3]).longValue()));
+        dto.setNombrePersona((fila[4] == null || ((String)fila[4]).isBlank() ? null : (String)fila[4]));
         return dto;
+    }
+
+    // «Mi perfil»: perfiles de la persona que inició sesión (el token lleva su ID)
+    @GetMapping("/mios")
+    public ResponseEntity<List<PerfilAcademicoDTO>> mios(Authentication auth) {
+        Long idPersona;
+        try {
+            idPersona = Long.valueOf(auth.getName());
+        } catch (NumberFormatException e) {
+            return ResponseEntity.ok(List.of());
+        }
+        return ResponseEntity.ok(paS.listarPorPersona(idPersona).stream().map(this::aDTO).collect(Collectors.toList()));
+    }
+
+    // Perfiles de una persona (para gestión)
+    @GetMapping("/persona/{idPersona}")
+    @PreAuthorize("hasAnyRole('ADMIN','ADMIN_ESCUELA','ESPECIALISTA','LOCAL','DOCENTE')")
+    public ResponseEntity<List<PerfilAcademicoDTO>> porPersona(@PathVariable Long idPersona) {
+        return ResponseEntity.ok(paS.listarPorPersona(idPersona).stream().map(this::aDTO).collect(Collectors.toList()));
+    }
+
+    private PerfilAcademicoDTO aDTO(PerfilAcademico x) {
+        PerfilAcademicoDTO dto = new PerfilAcademicoDTO();
+        dto.setIdPerfilAcademico(x.getIdPerfilAcademico());
+        dto.setDetallePA(x.getDetallePA());
+        dto.setNotasPA(x.getNotasPA());
+        if (x.getPersona() != null) {
+            dto.setIdPersona(x.getPersona().getIdPersona());
+            String nombre = ((x.getPersona().getNombresPersona() == null ? "" : x.getPersona().getNombresPersona()) + " "
+                    + (x.getPersona().getApellidosPersona() == null ? "" : x.getPersona().getApellidosPersona())).trim();
+            dto.setNombrePersona(nombre.isEmpty() ? null : nombre);
+        }
+        return dto;
+    }
+
+    private PerfilAcademico aEntidad(PerfilAcademicoDTO dto) {
+        PerfilAcademico x = new PerfilAcademico();
+        x.setIdPerfilAcademico(dto.getIdPerfilAcademico());
+        x.setDetallePA(dto.getDetallePA());
+        x.setNotasPA(dto.getNotasPA());
+        if (dto.getIdPersona() != null) {
+            Persona p = new Persona();
+            p.setIdPersona(dto.getIdPersona());
+            x.setPersona(p);
+        }
+        return x;
     }
 }

@@ -41,6 +41,13 @@ export const rutasEdisson: Routes = [
       },
       { path: 'listar', redirectTo: '', pathMatch: 'full' },
       {
+        path: 'ver/:id',
+        loadComponent: () =>
+          import('./components/material/material-ver/material-ver').then(
+            (m) => m.MaterialVerComponent,
+          ),
+      },
+      {
         path: 'nuevo',
         canActivate: [escrituraGuard],
         data: { modulo: 'materiales' },

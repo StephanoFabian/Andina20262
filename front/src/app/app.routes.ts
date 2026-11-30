@@ -615,5 +615,11 @@ export const routes: Routes = [
       },
     ],
   },
+  {
+    path: 'mi-perfil',
+    canActivate: [authGuard],
+    loadComponent: () =>
+      import('./components/mi-perfilcomponent/mi-perfilcomponent').then((m) => m.MiPerfilComponent),
+  },
   { path: '**', redirectTo: '' },
 ];

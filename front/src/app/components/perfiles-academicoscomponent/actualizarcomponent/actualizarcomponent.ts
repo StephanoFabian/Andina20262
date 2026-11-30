@@ -11,9 +11,12 @@ import { Router, RouterLink } from '@angular/router';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
+import { MatSelectModule } from '@angular/material/select';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { PerfilAcademico } from '../../../models/PerfilAcademico';
 import { PerfilAcademicoService } from '../../../services/perfiles-academicos.service';
+import { Persona } from '../../../models/Persona';
+import { PersonaService } from '../../../services/personas.service';
 import { digitos, mensajeCampo, noVacio } from '../../compartido/validadores';
 import { mensajeError } from '../../../services/errores';
 
@@ -24,12 +27,15 @@ import { mensajeError } from '../../../services/errores';
     RouterLink,
     MatFormFieldModule,
     MatInputModule,
+    MatSelectModule,
     MatButtonModule,
   ],
   templateUrl: './actualizarcomponent.html',
 })
 export class PerfilAcademicoActualizarComponent implements OnInit {
   private readonly service = inject(PerfilAcademicoService);
+  private readonly personaService = inject(PersonaService);
+  readonly personas = signal<Persona[]>([]);
   private readonly router = inject(Router);
   private readonly snack = inject(MatSnackBar);
   readonly id = input<string>();
@@ -42,12 +48,16 @@ export class PerfilAcademicoActualizarComponent implements OnInit {
   readonly form = inject(FormBuilder).group({
     detallePA: ['', [Validators.required, noVacio, Validators.maxLength(100)]],
     // Notas de 0 a 20 (se aprueba con 11)
+    idPersona: [null as number | null, [Validators.required]],
     notasPA: [
       null as number | null,
       [Validators.required, Validators.min(0), Validators.max(20), digitos(2, 2)],
     ],
   });
   ngOnInit(): void {
+    this.personaService.pagina(0, 100).subscribe({
+      next: (p) => this.personas.set(p.content),
+    });
     if (this.edicion()) {
       this.cargando.set(true);
       this.service.listId(Number(this.id())).subscribe({
@@ -64,6 +74,10 @@ export class PerfilAcademicoActualizarComponent implements OnInit {
     }
   }
 
+  nombre(p: Persona): string {
+    return `${p.nombresPersona} ${p.apellidosPersona}`.trim() || `Persona #${p.idPersona}`;
+  }
+
   error(campo: string): string {
     return mensajeCampo(this.form.get(campo)!);
   }
@@ -78,6 +92,7 @@ export class PerfilAcademicoActualizarComponent implements OnInit {
       idPerfilAcademico: this.edicion() ? Number(this.id()) : undefined,
       detallePA: (v.detallePA ?? '').trim(),
       notasPA: Number(v.notasPA),
+      idPersona: Number(v.idPersona),
     };
     this.guardando.set(true);
     this.mensaje.set('');

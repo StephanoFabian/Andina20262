@@ -14,6 +14,8 @@ import { Encabezado } from '../../compartido/encabezado/encabezado';
 import { EstadoVacio } from '../../compartido/estado-vacio/estado-vacio';
 
 
+import { mensajeCampo } from '../../compartido/validadores';
+
 @Component({
   selector: 'app-asigfiltrocomponent',
   imports: [
@@ -120,5 +122,9 @@ export class Asigfiltrocomponent {
   private actualizarPagina(): void {
     const inicio = this.page * this.size;
     this.dataSource.data = this.resultadosCompletos.slice(inicio, inicio + this.size);
+  }
+
+  errorCampo(campo: string): string {
+    return mensajeCampo(this.rangoForm.get(campo)!);
   }
 }

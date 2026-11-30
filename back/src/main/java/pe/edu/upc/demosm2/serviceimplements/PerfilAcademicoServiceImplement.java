@@ -46,4 +46,9 @@ public class PerfilAcademicoServiceImplement implements IPerfilAcademicoService 
     }
     public java.util.List<Object[]> pagina(String texto,int limite,int desplazamiento) {return paR.pagina(texto,limite,desplazamiento);}
     public long contarPagina(String texto) {return paR.contarPagina(texto);}
+
+    @Override
+    public List<PerfilAcademico> listarPorPersona(Long idPersona) {
+        return paR.findByPersonaIdPersonaOrderByIdPerfilAcademicoDesc(idPersona);
+    }
 }
