@@ -87,7 +87,7 @@ import {
         [length]="total()"
         [pageIndex]="page"
         [pageSize]="size"
-        [pageSizeOptions]="[10, 25, 50]"
+        [pageSizeOptions]="[4, 10, 25, 50]"
         (page)="paginar($event)"
       />
       <div class="acciones">
