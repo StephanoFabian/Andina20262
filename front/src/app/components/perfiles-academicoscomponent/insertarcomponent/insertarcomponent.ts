@@ -74,6 +74,19 @@ export class PerfilAcademicoInsertarComponent implements OnInit {
     }
   }
 
+  /** Buscador dentro del combo: consulta al servidor por nombre, apellido o correo */
+  private temporizadorPersona?: ReturnType<typeof setTimeout>;
+  buscarPersona(texto: string): void {
+    clearTimeout(this.temporizadorPersona);
+    this.temporizadorPersona = setTimeout(() => {
+      const elegido = this.form.controls.idPersona.value;
+      const actual = this.personas().find((x) => x.idPersona === elegido);
+      this.personaService.pagina(0, 50, texto.trim()).subscribe({
+        next: (p) => this.personas.set(actual && !p.content.some((x) => x.idPersona === elegido) ? [actual, ...p.content] : p.content),
+      });
+    }, 250);
+  }
+
   nombre(p: Persona): string {
     return `${p.nombresPersona} ${p.apellidosPersona}`.trim() || `Persona #${p.idPersona}`;
   }

@@ -15,7 +15,7 @@
       <mat-form-field appearance="outline"
         ><mat-label>Estudiante</mat-label
         ><mat-select formControlName="idPersona"
-          >@for(p of personas();track p.idPersona){<mat-option [value]="p.idPersona">{{nombre(p)}}</mat-option>}</mat-select
+          ><div class="buscador-select" style="position:sticky;top:0;z-index:1;padding:8px 12px;background:var(--mat-select-panel-background-color,#fff);border-bottom:1px solid #e4e9e4" (click)="$event.stopPropagation()"><input type="search" placeholder="Escribe un nombre, apellido o correo…" style="width:100%;padding:6px 8px;border:1px solid #b7c0ba;border-radius:6px;font:inherit" (keydown)="$event.stopPropagation()" (input)="buscarPersona($any($event.target).value)" /></div>@for(p of personas();track p.idPersona){<mat-option [value]="p.idPersona">{{nombre(p)}}</mat-option>}</mat-select
         ><mat-error
           >{{error('idPersona')}}</mat-error
         ></mat-form-field

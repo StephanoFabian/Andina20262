@@ -64,7 +64,7 @@ export class IncidenciaListarComponent implements OnInit {
   readonly mapaColegios = signal<Record<number, string>>({});
   readonly mapaPersonas = signal<Record<number, string>>({});
   page = 0;
-  size = 10;
+  size = 4;
 
   ngOnInit(): void {
     this.cargarCatalogos();
@@ -87,7 +87,7 @@ export class IncidenciaListarComponent implements OnInit {
         const mapa: Record<number, string> = {};
         for (const per of p.content as any[]) {
           if (per.idPersona != null) {
-            const nombre = [per.nombres ?? per.nombre, per.apellidos ?? per.apellido]
+            const nombre = [per.nombresPersona ?? per.nombres ?? per.nombre, per.apellidosPersona ?? per.apellidos ?? per.apellido]
               .filter(Boolean)
               .join(' ');
             mapa[per.idPersona] = nombre || `Persona #${per.idPersona}`;

@@ -59,8 +59,8 @@ export class MaterialConsultas {
   protected totalCurso = signal(0);
   protected paginaTitulo = 0;
   protected paginaCurso = 0;
-  protected sizeTitulo = 10;
-  protected sizeCurso = 10;
+  protected sizeTitulo = 4;
+  protected sizeCurso = 4;
   private ultimoTitulo = '';
   private ultimoCurso: number | null = null;
   protected paginarTitulo(e: PageEvent) {

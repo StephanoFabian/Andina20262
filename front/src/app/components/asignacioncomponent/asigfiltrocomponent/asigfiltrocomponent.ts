@@ -53,7 +53,7 @@ export class Asigfiltrocomponent {
 
   private resultadosCompletos: AsignacionDTOList[] = [];
   page = 0;
-  size = 10;
+  size = 4;
 
   buscarentreHoras(): void {
     const min = this.rangoForm.controls.minimo.value;

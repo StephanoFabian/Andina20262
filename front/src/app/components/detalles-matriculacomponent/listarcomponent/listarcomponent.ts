@@ -64,7 +64,7 @@ export class DetalleMatriculaListarComponent implements OnInit {
   readonly error = signal('');
   readonly total = signal(0);
   page = 0;
-  size = 10;
+  size = 4;
   ngOnInit(): void {
     this.cargar();
   }

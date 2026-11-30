@@ -59,7 +59,7 @@ export class PersonaListarComponent implements OnInit {
   /** idTipoPersona → detalle del rol, para mostrar el nombre y no el número */
   readonly mapaRoles = signal<Record<number, string>>({});
   page = 0;
-  size = 10;
+  size = 4;
   ngOnInit(): void {
     this.rolService.pagina(0, 100).subscribe({
       next: (p) => {

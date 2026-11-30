@@ -65,7 +65,7 @@ export class SesionVirtualListarComponent implements OnInit {
   readonly error = signal('');
   readonly total = signal(0);
   page = 0;
-  size = 10;
+  size = 4;
   /** El estudiante ve tarjetas en vez de la tabla; `filas` es la misma página de datos */
   readonly vistaEstudiante = computed(() => esEstudiante(this.auth.roles()));
   readonly filas = signal<SesionVirtual[]>([]);

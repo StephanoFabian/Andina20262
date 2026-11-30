@@ -53,7 +53,7 @@ export class Qlistarcomponent implements OnInit {
   readonly total = signal(0);
   readonly error = signal('');
   page = 0;
-  size = 10;
+  size = 4;
 
   ngOnInit(): void {
     this.cargar();
