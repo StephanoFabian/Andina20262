@@ -14,7 +14,7 @@ public class Horario {
     @Column(nullable=false)
     private LocalTime horaFin;
     @ManyToOne(fetch=FetchType.LAZY) @JoinColumn(name="idAsignacion", nullable=false)
-    private AsignacionDocente asignacion;
+    private Asignacion asignacion;
     public Long getIdHorario() { return idHorario; }
     public void setIdHorario(Long value) { this.idHorario = value; }
     public Integer getDiaSemana() { return diaSemana; }
@@ -23,6 +23,6 @@ public class Horario {
     public void setHoraInicio(LocalTime value) { this.horaInicio = value; }
     public LocalTime getHoraFin() { return horaFin; }
     public void setHoraFin(LocalTime value) { this.horaFin = value; }
-    public AsignacionDocente getAsignacion() { return asignacion; }
-    public void setAsignacion(AsignacionDocente value) { this.asignacion = value; }
+    public Asignacion getAsignacion() { return asignacion; }
+    public void setAsignacion(Asignacion value) { this.asignacion = value; }
 }

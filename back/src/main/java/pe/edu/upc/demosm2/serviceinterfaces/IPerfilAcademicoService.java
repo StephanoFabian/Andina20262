@@ -15,4 +15,5 @@ public interface IPerfilAcademicoService {
     public List<PerfilAcademico> listarPerfilesConNotaMenorA(Double nota);
     java.util.List<Object[]> pagina(String texto,int limite,int desplazamiento);
     long contarPagina(String texto);
+    public List<PerfilAcademico> listarPorPersona(Long idPersona);
 }

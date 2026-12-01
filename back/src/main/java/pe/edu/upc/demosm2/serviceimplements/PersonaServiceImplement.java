@@ -63,4 +63,14 @@ public class PersonaServiceImplement implements IPersonaService {
     public long contarPorEmail(String email) {
         return pR.contarPorEmail(email);
     }
+
+    @Override
+    public boolean tieneAlgunRol(Persona p, String... roles) {
+        if (p == null || p.getRol() == null || p.getRol().getDetalle() == null) return false;
+        String rol = p.getRol().getDetalle().trim();
+        for (String r : roles) {
+            if (r.equalsIgnoreCase(rol)) return true;
+        }
+        return false;
+    }
 }

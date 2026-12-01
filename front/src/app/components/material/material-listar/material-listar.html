@@ -96,7 +96,7 @@
             <a
               mat-stroked-button
               class="boton-abrir"
-              [href]="m.urlArchivo"
+              [href]="'/materiales/ver/' + m.idMaterial"
               target="_blank"
               rel="noopener noreferrer"
               ><mat-icon aria-hidden="true">open_in_new</mat-icon>Abrir<span
@@ -154,7 +154,7 @@
       [pageIndex]="page"
       [pageSize]="size"
       (page)="paginar($event)"
-      [pageSizeOptions]="[10, 25, 50, 100]"
+      [pageSizeOptions]="[4, 10, 25, 50, 100]"
       aria-label="Paginación de materiales"
     />
   </div>

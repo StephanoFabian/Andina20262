@@ -10,7 +10,7 @@ public class ModelMapperConfig
     @Bean
     public ModelMapper modelMapper() {
         ModelMapper mapper = new ModelMapper();
-        mapper.typeMap(pe.edu.upc.demosm2.entities.AsignacionDocente.class, pe.edu.upc.demosm2.dtos.AsignacionDTOList.class)
+        mapper.typeMap(pe.edu.upc.demosm2.entities.Asignacion.class, pe.edu.upc.demosm2.dtos.AsignacionDTOList.class)
                 .addMappings(m -> {
                     m.map(s -> s.getCurso().getId_curso(), pe.edu.upc.demosm2.dtos.AsignacionDTOList::setId_curso);
                     m.map(s -> s.getPeriodoAcademico().getIdPeriodo(), pe.edu.upc.demosm2.dtos.AsignacionDTOList::setId_periodo);

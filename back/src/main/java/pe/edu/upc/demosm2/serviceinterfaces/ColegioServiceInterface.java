@@ -13,4 +13,7 @@ public interface ColegioServiceInterface {
     java.util.List<Object[]> pagina(String texto,int limite,int desplazamiento);
     long contarPagina(String texto);
     public List<Object[]> incidenciasPorColegio(String departamento);
+    public boolean cumpleConectividadMinima(Colegio c);
+    public double getBajadaMinimaMbps();
+    public double getSubidaMinimaMbps();
 }

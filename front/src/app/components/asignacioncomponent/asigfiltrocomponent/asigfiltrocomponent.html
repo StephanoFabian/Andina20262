@@ -6,11 +6,13 @@
       <mat-form-field appearance="outline">
         <mat-label>Mínimo horas semanales</mat-label>
         <input matInput type="number" min="0" formControlName="minimo" />
+        <mat-error>{{ errorCampo('minimo') }}</mat-error>
       </mat-form-field>
 
       <mat-form-field appearance="outline">
         <mat-label>Máximo horas semanales</mat-label>
         <input matInput type="number" min="0" formControlName="maximo" />
+        <mat-error>{{ errorCampo('maximo') }}</mat-error>
       </mat-form-field>
 
       <button
@@ -88,7 +90,7 @@
       [length]="total()"
       [pageIndex]="page"
       [pageSize]="size"
-      [pageSizeOptions]="[10, 25, 50, 100]"
+      [pageSizeOptions]="[4, 10, 25, 50, 100]"
       (page)="paginar($event)"
     />
   </div>

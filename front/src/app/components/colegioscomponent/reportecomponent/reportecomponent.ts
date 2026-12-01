@@ -10,6 +10,7 @@ import { MatTableModule } from '@angular/material/table';
 import { RouterLink } from '@angular/router';
 import { IncidenciasPorColegio } from '../../../models/IncidenciasPorColegio';
 import { ColegioService } from '../../../services/colegios.service';
+import { GraficoPastel } from '../../compartido/grafico-pastel/grafico-pastel';
 import {
   Consulta,
   SIN_CONSULTAR,
@@ -36,6 +37,7 @@ import {
     DecimalPipe,
     FechaPePipe,
     GraficoBarras,
+    GraficoPastel,
   ],
   templateUrl: './reportecomponent.html',
 })
@@ -65,12 +67,36 @@ export class ColegioReporteComponent implements OnInit {
     'ultimaIncidencia',
   ];
 
-  protected readonly barrasIncidencias = computed<Barra[]>(() =>
-    (this.incidencias().datos ?? []).map((r) => ({
+  protected readonly tituloPastel = computed(() => {
+    const datos = this.incidencias().datos ?? [];
+    const unico = datos.length === 1 ? datos[0] : undefined;
+    if (unico) {
+      return `Estado de incidencias — ${unico.colegio}`;
+    }
+    return 'Distribución de incidencias por colegio';
+  });
+
+  protected readonly datosPastel = computed<Barra[]>(() => {
+    const datos = this.incidencias().datos ?? [];
+    const unico = datos.length === 1 ? datos[0] : undefined;
+
+    if (unico) {
+      const otras = Math.max(
+        0,
+        unico.totalIncidencias - unico.pendientes - unico.resueltas,
+      );
+      return [
+        { etiqueta: 'Pendientes', valor: unico.pendientes },
+        { etiqueta: 'Resueltas', valor: unico.resueltas },
+        ...(otras > 0 ? [{ etiqueta: 'Otros estados', valor: otras }] : []),
+      ];
+    }
+
+    return datos.map((r) => ({
       etiqueta: r.colegio,
       valor: r.totalIncidencias,
-    })),
-  );
+    }));
+  });
 
   ngOnInit(): void {
     this.cargar('');

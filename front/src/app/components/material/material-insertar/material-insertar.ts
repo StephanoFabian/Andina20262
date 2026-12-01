@@ -59,13 +59,13 @@ export class MaterialInsertar implements OnInit {
   private readonly tiposUsados = signal<string[]>([]);
   protected readonly form = inject(FormBuilder).group({
     titulo: ['', [Validators.required, noVacio, Validators.maxLength(200)]],
-    descripcion: [''],
-    tipo: ['', Validators.maxLength(50)],
+    descripcion: ['', [Validators.required, noVacio, Validators.maxLength(500)]],
+    tipo: ['', [Validators.required, noVacio, Validators.maxLength(50)]],
     urlArchivo: [
       '',
       [Validators.maxLength(500), Validators.pattern(/^https?:\/\/\S+$/)],
     ],
-    fechaPublicacion: [''],
+    fechaPublicacion: ['', [Validators.required]],
     idPersona: [
       Number(this.loginService.idPersona()) || null,
       Validators.required,

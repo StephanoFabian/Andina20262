@@ -1,0 +1,26 @@
+<section class="page narrow">
+  <a class="back-link" routerLink="/roles">← Volver a roles</a>
+  <h1>Roles</h1>
+  <div class="panel form-panel">
+    @if(mensaje()){
+    <p class="notice error" role="alert">{{mensaje()}}</p>
+    }
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+      <mat-form-field appearance="outline"
+        ><mat-label>Nombre del rol</mat-label
+        ><input matInput type="text" formControlName="detalle" /><mat-hint>Ej.: DOCENTE, ESTUDIANTE. Se guarda en mayúsculas</mat-hint><mat-error
+          >{{error('detalle')}}</mat-error
+        ></mat-form-field
+      >
+      <div class="form-actions full-width">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="guardando() || cargando() || cargaFallida()"
+        >
+          Guardar registro</button
+        ><a mat-stroked-button routerLink="/roles">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</section>

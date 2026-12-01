@@ -43,9 +43,15 @@
         <mat-icon>menu</mat-icon></button
       ><span class="topbar-title">Espacio académico</span>
       <div class="session-info">
-        <span class="avatar" aria-hidden="true">{{usuario.iniciales()}}</span
-        ><span class="session-name" [attr.title]="usuario.nombre()"
-          >{{usuario.nombre()}}<small>{{usuario.rol()}}</small></span
+        <a
+          routerLink="/mi-perfil"
+          class="session-perfil"
+          title="Ver mi perfil"
+          style="display:inline-flex;align-items:center;gap:inherit;color:inherit;text-decoration:none;cursor:pointer"
+          ><span class="avatar" aria-hidden="true">{{usuario.iniciales()}}</span
+          ><span class="session-name"
+            >{{usuario.nombre()}}<small>{{usuario.rol()}}</small></span
+          ></a
         ><button mat-icon-button (click)="salir()" aria-label="Cerrar sesión">
           <mat-icon>logout</mat-icon>
         </button>

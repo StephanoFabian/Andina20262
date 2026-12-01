@@ -85,9 +85,35 @@ export class IncidenciaActualizarComponent implements OnInit {
     }
   }
 
+  /** Buscador dentro del combo: consulta al servidor por nombre, apellido o correo */
+  private temporizadorPersona?: ReturnType<typeof setTimeout>;
+  buscarPersona(texto: string): void {
+    clearTimeout(this.temporizadorPersona);
+    this.temporizadorPersona = setTimeout(() => {
+      const elegido = this.form.controls.idPersona.value;
+      const actual = this.personas().find((x) => x.idPersona === elegido);
+      this.personaService.pagina(0, 50, texto.trim()).subscribe({
+        next: (p) => this.personas.set(actual && !p.content.some((x) => x.idPersona === elegido) ? [actual, ...p.content] : p.content),
+      });
+    }, 250);
+  }
+
+  /** Buscador dentro del combo: consulta al servidor por nombre, departamento o distrito */
+  private temporizadorColegio?: ReturnType<typeof setTimeout>;
+  buscarColegio(texto: string): void {
+    clearTimeout(this.temporizadorColegio);
+    this.temporizadorColegio = setTimeout(() => {
+      const elegido = this.form.controls.idColegio.value;
+      const actual = this.colegios().find((x) => x.idColegio === elegido);
+      this.colegioService.pagina(0, 50, texto.trim()).subscribe({
+        next: (p) => this.colegios.set(actual && !p.content.some((x) => x.idColegio === elegido) ? [actual, ...p.content] : p.content),
+      });
+    }, 250);
+  }
+
   etiquetaPersona(p: Persona): string {
     const raw = p as any;
-    const texto = [raw.nombres ?? raw.nombre, raw.apellidos ?? raw.apellido]
+    const texto = [raw.nombresPersona ?? raw.nombres ?? raw.nombre, raw.apellidosPersona ?? raw.apellidos ?? raw.apellido]
       .filter(Boolean)
       .join(' ');
     return texto || `Persona #${raw.idPersona}`;

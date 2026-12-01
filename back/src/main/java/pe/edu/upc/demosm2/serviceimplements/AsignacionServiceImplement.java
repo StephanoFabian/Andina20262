@@ -2,7 +2,7 @@ package pe.edu.upc.demosm2.serviceimplements;
 
 import org.springframework.stereotype.Service;
 import pe.edu.upc.demosm2.dtos.AsignacionDTOList;
-import pe.edu.upc.demosm2.entities.AsignacionDocente;
+import pe.edu.upc.demosm2.entities.Asignacion;
 import pe.edu.upc.demosm2.repositories.IAsignacionDocenteRepository;
 import pe.edu.upc.demosm2.serviceinterfaces.IAsignacionDocenteService;
 
@@ -19,22 +19,22 @@ public class AsignacionServiceImplement implements IAsignacionDocenteService {
     }
 
     @Override
-    public void insert(AsignacionDocente d) {
+    public void insert(Asignacion d) {
         aR.save(d);
     }
 
     @Override
-    public List<AsignacionDocente> list() {
+    public List<Asignacion> list() {
         return aR.findAll();
     }
 
     @Override
-    public Optional<AsignacionDocente> listId(Long id) {
+    public Optional<Asignacion> listId(Long id) {
         return aR.findById(id);
     }
 
     @Override
-    public void update(AsignacionDocente aD) {
+    public void update(Asignacion aD) {
         aR.save(aD);
     }
 
@@ -44,9 +44,14 @@ public class AsignacionServiceImplement implements IAsignacionDocenteService {
     }
 
     @Override
-    public List<AsignacionDocente> ObtenerPorRangoHoras(Long hora_min, Long hora_max) {
-        return aR.findByHorassemanalesIsBetween(hora_min,hora_max);
+    public List<Asignacion> ObtenerPorRangoHoras(Long hora_min, Long hora_max) {
+        return aR.findByHorasSemanalesIsBetween(hora_min,hora_max);
     }
     public java.util.List<Object[]> pagina(String texto,int limite,int desplazamiento) {return aR.pagina(texto,limite,desplazamiento);}
     public long contarPagina(String texto) {return aR.contarPagina(texto);}
+
+    @Override
+    public long contarConflictos(Long idColegio, Long idCurso, Long idPeriodo, String aula, Long excluir) {
+        return aR.contarConflictos(idColegio, idCurso, idPeriodo, aula, excluir);
+    }
 }

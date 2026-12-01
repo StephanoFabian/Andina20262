@@ -29,6 +29,10 @@ export class PerfilAcademicoService {
       responseType: 'text',
     });
   }
+  /** Perfiles de la persona que inició sesión («Mi perfil») */
+  mios() {
+    return this.http.get<PerfilAcademico[]>(`${this.url}/mios`);
+  }
   /** Perfiles con nota estrictamente menor a la indicada */
   notaMenor(nota: number) {
     return this.http.get<PerfilAcademico[]>(`${this.url}/nota-menor/${nota}`);

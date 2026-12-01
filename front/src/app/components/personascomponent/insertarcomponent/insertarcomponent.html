@@ -1,0 +1,67 @@
+<section class="page narrow">
+  <a class="back-link" routerLink="/personas">← Volver a personas</a>
+  <h1>Personas</h1>
+  <div class="panel form-panel">
+    @if(mensaje()){
+    <p class="notice error" role="alert">{{mensaje()}}</p>
+    }
+    <form class="form-grid" [formGroup]="form" (ngSubmit)="guardar()">
+      <mat-form-field appearance="outline"
+        ><mat-label>Nombres</mat-label
+        ><input matInput type="text" formControlName="nombresPersona" /><mat-error
+          >{{error('nombresPersona')}}</mat-error
+        ></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Apellidos</mat-label
+        ><input matInput type="text" formControlName="apellidosPersona" /><mat-error
+          >{{error('apellidosPersona')}}</mat-error
+        ></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Correo</mat-label
+        ><input matInput type="email" formControlName="emailPersona" autocomplete="off" /><mat-error
+          >{{error('emailPersona')}}</mat-error
+        ></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Fecha de nacimiento</mat-label
+        ><input matInput type="date" formControlName="fechaNacimientoPersona" /><mat-error
+          >{{error('fechaNacimientoPersona')}}</mat-error
+        ></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Rol</mat-label
+        ><mat-select formControlName="idRol"
+          >@for(r of roles();track r.idTipoPersona){<mat-option [value]="r.idTipoPersona">{{r.detalle}}</mat-option>}</mat-select
+        ><mat-error
+          >{{error('idRol')}}</mat-error
+        ></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Estado</mat-label
+        ><mat-select formControlName="estadoPersona"
+          ><mat-option [value]="'ACTIVO'">Activo</mat-option
+          ><mat-option [value]="'INACTIVO'">Inactivo</mat-option></mat-select
+        ><mat-hint>Solo las cuentas activas pueden iniciar sesión</mat-hint><mat-error
+          >{{error('estadoPersona')}}</mat-error
+        ></mat-form-field
+      >
+      <mat-form-field appearance="outline"
+        ><mat-label>Contraseña</mat-label
+        ><input matInput type="password" formControlName="passwordPersona" autocomplete="new-password" /><mat-hint>@if(edicion()){Déjala vacía para conservar la actual}@else{Mínimo 8 caracteres}</mat-hint><mat-error
+          >{{error('passwordPersona')}}</mat-error
+        ></mat-form-field
+      >
+      <div class="form-actions full-width">
+        <button
+          mat-flat-button
+          type="submit"
+          [disabled]="guardando() || cargando() || cargaFallida()"
+        >
+          Guardar registro</button
+        ><a mat-stroked-button routerLink="/personas">Cancelar</a>
+      </div>
+    </form>
+  </div>
+</section>

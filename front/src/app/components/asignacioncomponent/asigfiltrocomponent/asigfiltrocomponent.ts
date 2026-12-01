@@ -14,6 +14,8 @@ import { Encabezado } from '../../compartido/encabezado/encabezado';
 import { EstadoVacio } from '../../compartido/estado-vacio/estado-vacio';
 
 
+import { mensajeCampo } from '../../compartido/validadores';
+
 @Component({
   selector: 'app-asigfiltrocomponent',
   imports: [
@@ -51,7 +53,7 @@ export class Asigfiltrocomponent {
 
   private resultadosCompletos: AsignacionDTOList[] = [];
   page = 0;
-  size = 10;
+  size = 4;
 
   buscarentreHoras(): void {
     const min = this.rangoForm.controls.minimo.value;
@@ -120,5 +122,9 @@ export class Asigfiltrocomponent {
   private actualizarPagina(): void {
     const inicio = this.page * this.size;
     this.dataSource.data = this.resultadosCompletos.slice(inicio, inicio + this.size);
+  }
+
+  errorCampo(campo: string): string {
+    return mensajeCampo(this.rangoForm.get(campo)!);
   }
 }

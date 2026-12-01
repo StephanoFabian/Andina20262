@@ -39,7 +39,7 @@
         [length]="totalTitulo()"
         [pageIndex]="paginaTitulo"
         [pageSize]="sizeTitulo"
-        [pageSizeOptions]="[10,25,50]"
+        [pageSizeOptions]="[4, 10,25,50]"
         (page)="paginarTitulo($event)"
       />
     </mat-tab>
@@ -92,7 +92,7 @@
         [length]="totalCurso()"
         [pageIndex]="paginaCurso"
         [pageSize]="sizeCurso"
-        [pageSizeOptions]="[10,25,50]"
+        [pageSizeOptions]="[4, 10,25,50]"
         (page)="paginarCurso($event)"
       />
     </mat-tab>

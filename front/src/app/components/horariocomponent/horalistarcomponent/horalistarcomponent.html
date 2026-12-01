@@ -1,5 +1,5 @@
 <section class="page">
-  <app-encabezado modulo="horarios" [total]="total()">
+  <app-encabezado modulo="horario" [total]="total()">
     @if (puedeEscribir()) {
       <a mat-flat-button routerLink="/horario/insertar">
         <mat-icon aria-hidden="true">add</mat-icon>
@@ -128,7 +128,7 @@
       [length]="total()"
       [pageIndex]="page"
       [pageSize]="size"
-      [pageSizeOptions]="[10, 25, 50, 100]"
+      [pageSizeOptions]="[4, 10, 25, 50, 100]"
       (page)="paginar($event)"
     />
   </div>

@@ -5,12 +5,16 @@ import jakarta.persistence.*;
 
 @Entity
 @Table(name = "AsignacionDocente")
-public class AsignacionDocente {
+public class Asignacion {
    @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id_asignacion;
+    // El aula se guarda como texto (su id) en la columna existente «nombre_colegio»;
+    // getAula()/setAula() la exponen como objeto sin cambiar el esquema de la BD.
     @Column(name = "nombre_colegio",length = 200,nullable = false)
     private String id_aula;
+    @Transient
+    private Aula aula;
     @ManyToOne
     @JoinColumn(name = "id_curso")
     private Curso curso;
@@ -24,7 +28,7 @@ public class AsignacionDocente {
     private String modalidad;
     @Column(name = "horas_semanales",nullable = false)
     @JsonProperty("horassemanales")
-    private Long horassemanales;
+    private Long horasSemanales;
     @ManyToOne
     @JoinColumn(name = "id_colegio")
     private Colegio colegio;
@@ -43,6 +47,21 @@ public Long getId_asignacion() {
 
     public void setId_aula(String id_aula) {
         this.id_aula = id_aula;
+        this.aula = null;
+    }
+
+    public Aula getAula() {
+        if (aula == null && id_aula != null && id_aula.trim().matches("\\d+")) {
+            Aula a = new Aula();
+            a.setIdAula(Long.valueOf(id_aula.trim()));
+            aula = a;
+        }
+        return aula;
+    }
+
+    public void setAula(Aula aula) {
+        this.aula = aula;
+        this.id_aula = aula == null || aula.getIdAula() == null ? null : String.valueOf(aula.getIdAula());
     }
 
     public Curso getCurso() {
@@ -77,12 +96,12 @@ public Long getId_asignacion() {
         this.modalidad = modalidad;
     }
 
-    public Long getHorassemanales() {
-        return horassemanales;
+    public Long getHorasSemanales() {
+        return horasSemanales;
     }
 
-    public void setHorassemanales(Long horassemanales) {
-        this.horassemanales = horassemanales;
+    public void setHorasSemanales(Long horasSemanales) {
+        this.horasSemanales = horasSemanales;
     }
 
     public Colegio getColegio() {

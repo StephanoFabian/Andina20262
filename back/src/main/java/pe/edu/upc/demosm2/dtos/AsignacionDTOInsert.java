@@ -6,7 +6,7 @@ import jakarta.validation.constraints.Positive;
 
 public class AsignacionDTOInsert {
 private Long id_asignacion;
-    @NotBlank(message = "Esto no puede estar vacio")
+    @NotNull(message = "Indique el aula")
     private Long id_aula;
     @Positive(message = "Indique el curso a dictar")
     private Long id_curso;

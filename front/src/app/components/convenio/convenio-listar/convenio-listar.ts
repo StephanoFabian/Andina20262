@@ -135,7 +135,7 @@ export class ConvenioListar implements OnInit {
   protected readonly error = signal<string | null>(null);
   protected readonly total = signal(0);
   protected page = 0;
-  protected size = 10;
+  protected size = 4;
   protected q = '';
   ngOnInit(): void {
     this.cargar();
